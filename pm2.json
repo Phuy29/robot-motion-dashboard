@@ -1,0 +1,12 @@
+{
+    "apps": [
+      {
+        "name": "lms-quiz",
+        "script": "yarn",
+        "args": "start",
+        "interpreter": "/bin/bash",
+        "max_restarts": "5"
+      }
+    ]
+  }
+  

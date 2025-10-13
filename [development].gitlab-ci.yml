@@ -1,0 +1,22 @@
+stages:
+  - build-development
+  - deploy-development
+
+build-development:
+  stage: build-development
+  tags:
+    - build
+  only:
+    - development
+  script:
+    - yarn
+    - yarn add phx-react@latest
+    - yarn build
+deploy-development:
+  stage: deploy-development
+  tags:
+    - build
+  only:
+    - development
+  script:
+    - bash ~/phx-build/by-framework/nextjs/build-all-server.sh development robotmotion-dashboard /var/www/html/robotmotion-running/robotmotion-dashboard
