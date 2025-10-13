@@ -1,0 +1,22 @@
+stages:
+  - build-production
+  - deploy-production
+
+build-production:
+  stage: build-production
+  tags:
+    - build
+  only:
+    - production
+  script:
+    - yarn
+    - yarn add phx-react@latest
+    - yarn build
+deploy-production:
+  stage: deploy-production
+  tags:
+    - build
+  only:
+    - production
+  script:
+    - bash ~/phx-build/by-framework/nextjs/build-all-server.sh production lms-quiz-dashboard /var/www/html/lms-running/lms-quiz-dashboard

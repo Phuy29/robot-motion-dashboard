@@ -1,0 +1,32 @@
+stages:
+  - trigger
+  - build-development
+  - deploy-development
+  - build-production
+  - deploy-production
+
+trigger:
+  stage: trigger
+  script:
+    - echo "Building..."
+  rules:
+    - exists:
+        - '[production].gitlab-ci.yml'
+        - '[development].gitlab-ci.yml'
+        - '[default].gitlab-ci.yml'
+
+include:
+  - project: '$CI_PROJECT_PATH'
+    ref: production
+    file: '[production].gitlab-ci.yml'
+    rules:
+      - if: $CI_COMMIT_BRANCH == "production"
+      - exists:
+          - '[production].gitlab-ci.yml'
+  - project: '$CI_PROJECT_PATH'
+    ref: development
+    file: '[development].gitlab-ci.yml'
+    rules:
+      - if: $CI_COMMIT_BRANCH == "development"
+      - exists:
+          - '[development].gitlab-ci.yml'
