@@ -3,4 +3,13 @@ module.exports = {
   images: {
     domains: ["cdn.phx.asia"],
   },
+  async redirects() {
+    return [
+      {
+        source: "/",
+        destination: "/missions",
+        permanent: true,
+      },
+    ];
+  },
 };
