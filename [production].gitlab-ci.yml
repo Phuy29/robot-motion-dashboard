@@ -19,4 +19,4 @@ deploy-production:
   only:
     - production
   script:
-    - bash ~/phx-build/by-framework/nextjs/build-all-server.sh production lms-quiz-dashboard /var/www/html/lms-running/lms-quiz-dashboard
+    - bash ~/phx-build/by-framework/nextjs/build-all-server.sh production robotmotion-dashboard /var/www/html/robotmotion-running/robotmotion-dashboard
