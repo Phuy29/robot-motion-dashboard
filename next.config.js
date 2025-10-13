@@ -1,6 +1,6 @@
 module.exports = {
-  basePath: "/lms/quiz",
+  basePath: "/robot-motion",
   images: {
     domains: ["cdn.phx.asia"],
-  }
+  },
 };
