@@ -138,7 +138,7 @@ export function MissionTable() {
       }
     },
     reward_points: (value: number) => (
-      <span className="font-medium text-yellow-600">{value} điểm</span>
+      <span className="font-medium text-yellow-600">{value} points</span>
     ),
     mission_submissions_aggregate: (_: unknown, item: Mission) => (
       <span className="font-medium">
