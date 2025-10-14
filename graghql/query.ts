@@ -69,8 +69,7 @@ export const buildSearchMissionsQuery = ({
   fieldSort,
   sortDirection,
   status,
-  searchTerm = "",
-}: SortParams & { searchTerm: string }) => {
+}: SortParams) => {
   return {
     enable: true,
     keyResult: "robot_motion_missions",
@@ -82,8 +81,7 @@ export const buildSearchMissionsQuery = ({
           order_by: {${fieldSort}: ${sortDirection}},
           where: {
             _or: [
-              {title: {_ilike: "%${searchTerm}%"}},
-              {description: {_ilike: "%${searchTerm}%"}}
+              {title: {_ilike: "%@value%"}},
             ],
             deleted_at: {_is_null: true},
             ${
@@ -113,8 +111,7 @@ export const buildSearchMissionsQuery = ({
         robot_motion_missions_aggregate(
           where: {
             _or: [
-              {title: {_ilike: "%${searchTerm}%"}},
-              {description: {_ilike: "%${searchTerm}%"}}
+              {title: {_ilike: "%@value%"}},
             ],
             deleted_at: {_is_null: true},
             ${
