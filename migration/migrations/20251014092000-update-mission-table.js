@@ -43,7 +43,6 @@ module.exports = {
     };
 
     await queryInterface.removeColumn(table, "reset_time");
-    await queryInterface.removeColumn(table, "target_value");
     await queryInterface.removeColumn(table, "end_date");
     await queryInterface.removeColumn(table, "start_date");
     await queryInterface.removeColumn(table, "frequency_type");
