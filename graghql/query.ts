@@ -70,9 +70,9 @@ export const buildSearchMissionsQuery = ({
   sortDirection,
   status,
   searchTerm = "",
-}: SortParams & { searchTerm?: string }) => {
+}: SortParams & { searchTerm: string }) => {
   return {
-    enable: !!searchTerm,
+    enable: true,
     keyResult: "robot_motion_missions",
     query: `
       query SearchMissions {
