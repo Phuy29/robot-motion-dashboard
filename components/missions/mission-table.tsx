@@ -17,6 +17,7 @@ interface Mission {
   id: string;
   title: string;
   description: string;
+  frequency_type: string;
   is_active: boolean;
   is_spotlight: boolean;
   media_type: string;
@@ -73,6 +74,7 @@ const sortDirection = "desc";
 const thHeader = [
   "Tilte",
   "Status",
+  "Frequency",
   "Spotlight",
   "Reward points",
   "Mission submissions",
@@ -82,6 +84,7 @@ const thBody = [
   "id",
   "title",
   "is_active",
+  "frequency_type",
   "is_spotlight",
   "reward_points",
   "mission_submissions_aggregate",
@@ -96,7 +99,7 @@ export function MissionTable() {
   const [selectedMissionIds, setSelectedMissionIds] = useState<string[]>([]);
   const [isRefetchTable, setIsRefetchTable] = useState(false);
 
-  const { missionCounts, isLoading, refetch } = useMissionCounts();
+  const { missionCounts, isLoading } = useMissionCounts();
 
   const listQuery = buildListMissionsQuery({
     pagination,
@@ -115,6 +118,9 @@ export function MissionTable() {
   const thBodyComponent = {
     title: (value: string) => (
       <p className="w-full font-medium text-gray-900">{value}</p>
+    ),
+    frequency_type: (value: string) => (
+      <span className="text-gray-700 capitalize">{value}</span>
     ),
     is_active: (value: boolean) => {
       console.log(value);

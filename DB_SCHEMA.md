@@ -23,21 +23,42 @@ Stores player information and their points.
 
 Stores information about available missions.
 
-| Column        | Type      | Description                     |
-| ------------- | --------- | ------------------------------- |
-| id            | UUID (PK) | Unique identifier               |
-| title         | STRING    | Mission title                   |
-| description   | TEXT      | Mission description             |
-| is_active     | BOOLEAN   | Whether the mission is active   |
-| is_spotlight  | BOOLEAN   | Whether the mission is featured |
-| media_type    | STRING    | Type of media (video, audio)    |
-| priority      | INTEGER   | Display priority                |
-| reward_points | INTEGER   | Points awarded for completion   |
-| created_at    | TIMESTAMP | Record creation timestamp       |
-| updated_at    | TIMESTAMP | Record last update timestamp    |
-| deleted_at    | TIMESTAMP | Soft delete timestamp           |
+| Column         | Type      | Description                                              |
+| -------------- | --------- | -------------------------------------------------------- |
+| id             | UUID (PK) | Unique identifier                                        |
+| title          | STRING    | Mission title                                            |
+| description    | TEXT      | Mission description                                      |
+| frequency_type | STRING    | Mission frequency (`once`, `daily`, `weekly`, `monthly`) |
+| start_date     | DATE      | Date when the mission becomes effective                  |
+| end_date       | DATE      | Date when the mission expires (if any)                   |
+| is_active      | BOOLEAN   | Whether the mission is active                            |
+| is_spotlight   | BOOLEAN   | Whether the mission is featured                          |
+| media_type     | STRING    | Type of media (video, audio)                             |
+| priority       | INTEGER   | Display priority                                         |
+| target_value   | INTEGER   | Target to achieve per period                             |
+| reward_points  | INTEGER   | Points awarded for completion                            |
+| reset_time     | TIME      | Time of day when the mission resets                      |
+| created_at     | TIMESTAMP | Record creation timestamp                                |
+| updated_at     | TIMESTAMP | Record last update timestamp                             |
+| deleted_at     | TIMESTAMP | Soft delete timestamp                                    |
 
-### 3. mission_submissions
+### 3. mission_periods
+
+Represents individual periods generated for recurring missions.
+
+| Column      | Type      | Description                                |
+| ----------- | --------- | ------------------------------------------ |
+| id          | UUID (PK) | Unique identifier                          |
+| mission_id  | UUID (FK) | Reference to `missions` table              |
+| period_type | STRING    | Period type (`daily`, `weekly`, `monthly`) |
+| start_at    | TIMESTAMP | Start timestamp of the period              |
+| end_at      | TIMESTAMP | End timestamp of the period                |
+| is_active   | BOOLEAN   | Whether this period is active              |
+| created_at  | TIMESTAMP | Record creation timestamp                  |
+| updated_at  | TIMESTAMP | Record last update timestamp               |
+| deleted_at  | TIMESTAMP | Soft delete timestamp                      |
+
+### 4. mission_submissions
 
 Tracks player submissions for missions.
 
@@ -45,6 +66,7 @@ Tracks player submissions for missions.
 | -------------- | ------------ | ------------------------------------------------------------ |
 | id             | UUID (PK)    | Unique identifier                                            |
 | mission_id     | UUID (FK)    | Reference to missions table                                  |
+| period_id      | UUID (FK)    | Reference to mission_periods table                           |
 | player_id      | UUID (FK)    | Reference to players table                                   |
 | user_id        | INTEGER (FK) | Reference to users table in public schema                    |
 | media_url      | STRING       | URL to submitted media                                       |
@@ -56,7 +78,7 @@ Tracks player submissions for missions.
 | updated_at     | TIMESTAMP    | Record last update timestamp                                 |
 | deleted_at     | TIMESTAMP    | Soft delete timestamp                                        |
 
-### 4. user_media
+### 5. user_media
 
 Stores metadata about user-uploaded media files.
 
@@ -72,7 +94,7 @@ Stores metadata about user-uploaded media files.
 | updated_at    | TIMESTAMP | Record last update timestamp           |
 | deleted_at    | TIMESTAMP | Soft delete timestamp                  |
 
-### 5. ai_evaluations
+### 6. ai_evaluations
 
 Stores AI evaluation results for mission submissions.
 
@@ -91,7 +113,7 @@ Stores AI evaluation results for mission submissions.
 | updated_at    | TIMESTAMP | Record last update timestamp            |
 | deleted_at    | TIMESTAMP | Soft delete timestamp                   |
 
-### 6. reward_catalog
+### 7. reward_catalog
 
 Stores available rewards that players can redeem with their points.
 
@@ -107,7 +129,7 @@ Stores available rewards that players can redeem with their points.
 | updated_at  | TIMESTAMP | Record last update timestamp    |
 | deleted_at  | TIMESTAMP | Soft delete timestamp           |
 
-### 7. reward_claim
+### 8. reward_claim
 
 Tracks reward claims by players.
 
@@ -126,7 +148,9 @@ Tracks reward claims by players.
 ## Schema Relationships
 
 - `players` has many `mission_submissions` (one-to-many)
+- `missions` has many `mission_periods` (one-to-many)
 - `missions` has many `mission_submissions` (one-to-many)
+- `mission_periods` has many `mission_submissions` (one-to-many)
 - `mission_submissions` has many `user_media` (one-to-many)
 - `mission_submissions` has many `ai_evaluations` (one-to-many)
 - `reward_catalog` has many `reward_claim` (one-to-many)

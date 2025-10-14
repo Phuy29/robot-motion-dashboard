@@ -31,6 +31,7 @@ export const buildListMissionsQuery = ({
           id
           title
           description
+          frequency_type
           is_active
           is_spotlight
           media_type
@@ -95,6 +96,7 @@ export const buildSearchMissionsQuery = ({
           id
           title
           description
+          frequency_type
           is_active
           is_spotlight
           media_type
