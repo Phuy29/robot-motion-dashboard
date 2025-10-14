@@ -123,7 +123,6 @@ export function MissionTable() {
       <span className="text-gray-700 capitalize">{value}</span>
     ),
     is_active: (value: boolean) => {
-      console.log(value);
       switch (value) {
         case true:
           return <PHXBadge type="success" text="Active" />;

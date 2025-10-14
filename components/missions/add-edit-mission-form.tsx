@@ -13,7 +13,10 @@ import {
 } from "phx-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { InsertMissionDocument } from "@/graghql/mutations";
+import {
+  InsertMissionDocument,
+  UpdateMissionDocument,
+} from "@/graghql/mutations";
 
 interface MissionFormData {
   title: string;
@@ -30,7 +33,12 @@ interface MissionFormData {
   reset_time: string;
 }
 
-export default function AddMissionForm() {
+export default function AddEditMissionForm({
+  mission,
+}: {
+  mission?: MissionFormData & { id: string };
+}) {
+  console.log({ mission });
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const {
@@ -39,44 +47,69 @@ export default function AddMissionForm() {
     register,
   } = useForm<MissionFormData>({
     defaultValues: {
-      title: "",
-      description: "",
-      frequency_type: "once",
-      start_date: "",
-      end_date: "",
-      minimum_length: "",
-      is_active: "true",
-      is_spotlight: "false",
-      media_type: "video",
-      priority: "",
-      reward_points: "",
-      reset_time: "00:00",
+      title: mission?.title || "",
+      description: mission?.description || "",
+      frequency_type: mission?.frequency_type || "once",
+      start_date: mission?.start_date || "",
+      end_date: mission?.end_date || "",
+      minimum_length: mission?.minimum_length.toString() || "",
+      is_active: mission?.is_active ? "true" : "false",
+      is_spotlight: mission?.is_spotlight ? "true" : "false",
+      media_type: mission?.media_type || "video",
+      priority: mission?.priority.toString() || "",
+      reward_points: mission?.reward_points.toString() || "",
+      reset_time: mission?.reset_time || "00:00",
     },
   });
 
   const onSubmit = async (formData: MissionFormData) => {
     try {
       setIsLoading(true);
-      await PHXClientMutationV3({
-        query: InsertMissionDocument,
-        variables: {
-          object: {
-            title: formData.title,
-            description: formData.description,
-            frequency_type: formData.frequency_type,
-            start_date: formData.start_date,
-            end_date: formData.end_date || null,
-            minimum_length: Number(formData.minimum_length),
-            is_active: formData.is_active === "true",
-            is_spotlight: formData.is_spotlight === "true",
-            media_type: formData.media_type,
-            priority: Number(formData.priority),
-            reward_points: Number(formData.reward_points),
-            reset_time: formData.reset_time,
+      if (mission) {
+        await PHXClientMutationV3({
+          query: UpdateMissionDocument,
+          variables: {
+            id: mission.id,
+            object: {
+              title: formData.title,
+              description: formData.description,
+              frequency_type: formData.frequency_type,
+              start_date: formData.start_date,
+              end_date: formData.end_date || null,
+              minimum_length: Number(formData.minimum_length),
+              is_active: formData.is_active === "true",
+              is_spotlight: formData.is_spotlight === "true",
+              media_type: formData.media_type,
+              priority: Number(formData.priority),
+              reward_points: Number(formData.reward_points),
+              reset_time: formData.reset_time,
+            },
           },
-        },
-      });
-      triggerCustomMess({ message: "Add Mission successfully" });
+        });
+        triggerCustomMess({ message: "Update Mission successfully" });
+      } else {
+        await PHXClientMutationV3({
+          query: InsertMissionDocument,
+          variables: {
+            object: {
+              title: formData.title,
+              description: formData.description,
+              frequency_type: formData.frequency_type,
+              start_date: formData.start_date,
+              end_date: formData.end_date || null,
+              minimum_length: Number(formData.minimum_length),
+              is_active: formData.is_active === "true",
+              is_spotlight: formData.is_spotlight === "true",
+              media_type: formData.media_type,
+              priority: Number(formData.priority),
+              reward_points: Number(formData.reward_points),
+              reset_time: formData.reset_time,
+            },
+          },
+        });
+        triggerCustomMess({ message: "Add Mission successfully" });
+      }
+
       router.push("/missions");
     } catch (error) {
       console.log(error);
@@ -88,9 +121,10 @@ export default function AddMissionForm() {
 
   return (
     <PHXFormWrap
-      formType="add"
-      submitText="Create Mission"
-      title="Add New Mission"
+      formType="custom"
+      cancelText="Cancel"
+      submitText={mission ? "Update Mission" : "Create Mission"}
+      title={mission ? mission.title : "Add New Mission"}
       onCancel={() => {
         router.push("/missions");
       }}

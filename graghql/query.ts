@@ -144,3 +144,29 @@ export const CountMissionsByStatusDocument = `
     }
   }
 `;
+
+export const GetMissionByIdDocument = `
+  query GetMissionById($id: uuid!) {
+    robot_motion_missions(where: {id: {_eq: $id}, deleted_at: {_is_null: true}}) {
+      id
+      title
+      description
+      frequency_type
+      is_active
+      is_spotlight
+      media_type
+      priority
+      reward_points
+      created_at
+      minimum_length
+      reset_time
+      start_date
+      end_date
+      mission_submissions_aggregate(where: {deleted_at: {_is_null: true}}) {
+        aggregate {
+          count
+        }
+      }
+    }
+  }
+`;

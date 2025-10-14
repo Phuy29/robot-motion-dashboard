@@ -13,3 +13,11 @@ mutation InsertMission($object: robot_motion_missions_insert_input!) {
   }
 }
 `;
+
+export const UpdateMissionDocument = `
+mutation UpdateMission($object: robot_motion_missions_set_input!, $id: uuid!) {
+  update_robot_motion_missions_by_pk(pk_columns: { id: $id }, _set: $object) {
+    id
+  }
+}
+`;

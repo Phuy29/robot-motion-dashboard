@@ -1,7 +1,7 @@
 "use client";
 
-import AddMissionForm from "@/components/missions/add-mission-form";
+import AddEditMissionForm from "@/components/missions/add-edit-mission-form";
 
 export default function Page() {
-  return <AddMissionForm />;
+  return <AddEditMissionForm />;
 }
