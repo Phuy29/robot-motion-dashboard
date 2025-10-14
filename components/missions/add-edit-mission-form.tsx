@@ -17,6 +17,7 @@ import {
   InsertMissionDocument,
   UpdateMissionDocument,
 } from "@/graghql/mutations";
+import { DeleteMissionModal } from "@/components/missions/delete-mission-modal";
 
 interface MissionFormData {
   title: string;
@@ -38,9 +39,10 @@ export default function AddEditMissionForm({
 }: {
   mission?: MissionFormData & { id: string };
 }) {
-  console.log({ mission });
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
   const {
     formState: { errors },
     handleSubmit,
@@ -120,96 +122,162 @@ export default function AddEditMissionForm({
   };
 
   return (
-    <PHXFormWrap
-      formType="custom"
-      cancelText="Cancel"
-      submitText={mission ? "Update Mission" : "Create Mission"}
-      title={mission ? mission.title : "Add New Mission"}
-      onCancel={() => {
-        router.push("/missions");
-      }}
-      onSubmit={handleSubmit(onSubmit)}
-      loading={isLoading}
-      size="medium"
-    >
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="col-span-1 md:col-span-2">
-          <PHXCard primaryHeader title="General Information">
-            <div className="space-y-3">
-              <PHXInput
-                label="Title"
-                placeholder="Enter title"
-                register={register("title", {
-                  required: true,
-                })}
-                errorType="required-field"
-                error={!!errors.title}
-              />
+    <>
+      <PHXFormWrap
+        formType="custom"
+        cancelText="Cancel"
+        submitText={mission ? "Update Mission" : "Create Mission"}
+        title={mission ? mission.title : "Add New Mission"}
+        onCancel={() => {
+          router.push("/missions");
+        }}
+        secondaryLeftButton={mission ? true : false}
+        secondaryLeftTextButton="Delete Mission"
+        onDeletedSecondaryLeftButton={() => {
+          setShowDeleteModal(true);
+        }}
+        onSubmit={handleSubmit(onSubmit)}
+        loading={isLoading}
+        size="medium"
+      >
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="col-span-1 md:col-span-2">
+            <PHXCard primaryHeader title="General Information">
+              <div className="space-y-3">
+                <PHXInput
+                  label="Title"
+                  placeholder="Enter title"
+                  register={register("title", {
+                    required: true,
+                  })}
+                  errorType="required-field"
+                  error={!!errors.title}
+                />
 
-              <PHXTextarea
-                label="Description"
-                className="mt-4"
-                placeholder="Enter description"
-                rows={8}
-                register={register("description")}
-              />
+                <PHXTextarea
+                  label="Description"
+                  className="mt-4"
+                  placeholder="Enter description"
+                  rows={8}
+                  register={register("description")}
+                />
 
-              <PHXInput
-                label="Reward points"
-                placeholder="Enter reward points"
-                type="number"
-                register={register("reward_points", {
-                  required: true,
-                  validate: (value) => !Number.isNaN(Number(value)),
-                })}
-                errorType="required-field"
-                error={!!errors.reward_points}
-              />
+                <PHXInput
+                  label="Reward points"
+                  placeholder="Enter reward points"
+                  type="number"
+                  register={register("reward_points", {
+                    required: true,
+                    validate: (value) => !Number.isNaN(Number(value)),
+                  })}
+                  errorType="required-field"
+                  error={!!errors.reward_points}
+                />
 
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <PHXSelect
+                    label="Frequency"
+                    defaultValue={"once"}
+                    register={register("frequency_type", { required: true })}
+                  >
+                    {[
+                      {
+                        value: "once",
+                        label: "Once",
+                      },
+                      {
+                        value: "daily",
+                        label: "Daily",
+                      },
+                      {
+                        value: "weekly",
+                        label: "Weekly",
+                      },
+                      {
+                        value: "monthly",
+                        label: "Monthly",
+                      },
+                    ].map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </PHXSelect>
+
+                  <PHXSelect
+                    label="Media type"
+                    defaultValue={"video"}
+                    register={register("media_type", { required: true })}
+                  >
+                    {[
+                      {
+                        value: "video",
+                        label: "Video",
+                      },
+                      {
+                        value: "audio",
+                        label: "Audio",
+                      },
+                    ].map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </PHXSelect>
+                </div>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <PHXInput
+                    label="Minimum length (seconds)"
+                    placeholder="Enter minimum length"
+                    type="number"
+                    register={register("minimum_length", {
+                      required: true,
+                      validate: (value) => !Number.isNaN(Number(value)),
+                    })}
+                    errorType="required-field"
+                    error={!!errors.minimum_length}
+                  />
+                  <PHXInput
+                    label="Priority"
+                    placeholder="Enter priority"
+                    type="number"
+                    register={register("priority", {
+                      required: true,
+                      validate: (value) => !Number.isNaN(Number(value)),
+                    })}
+                    errorType="required-field"
+                    error={!!errors.priority}
+                  />
+                </div>
+              </div>
+            </PHXCard>
+          </div>
+
+          <div className="col-span-1 space-y-4">
+            <PHXCard primaryHeader title="Visibility">
+              <div className="grid gap-2">
                 <PHXSelect
-                  label="Frequency"
-                  defaultValue={"once"}
-                  register={register("frequency_type", { required: true })}
+                  label="Active status"
+                  defaultValue={"true"}
+                  register={register("is_active", { required: true })}
                 >
                   {[
-                    {
-                      value: "once",
-                      label: "Once",
-                    },
-                    {
-                      value: "daily",
-                      label: "Daily",
-                    },
-                    {
-                      value: "weekly",
-                      label: "Weekly",
-                    },
-                    {
-                      value: "monthly",
-                      label: "Monthly",
-                    },
+                    { value: "true", label: "Active" },
+                    { value: "false", label: "Inactive" },
                   ].map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
                   ))}
                 </PHXSelect>
-
                 <PHXSelect
-                  label="Media type"
-                  defaultValue={"video"}
-                  register={register("media_type", { required: true })}
+                  label="Spotlight"
+                  defaultValue={"false"}
+                  register={register("is_spotlight", { required: true })}
                 >
                   {[
-                    {
-                      value: "video",
-                      label: "Video",
-                    },
-                    {
-                      value: "audio",
-                      label: "Audio",
-                    },
+                    { value: "false", label: "No" },
+                    { value: "true", label: "Yes" },
                   ].map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
@@ -217,98 +285,52 @@ export default function AddEditMissionForm({
                   ))}
                 </PHXSelect>
               </div>
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            </PHXCard>
+
+            <PHXCard primaryHeader title="Scheduling">
+              <div className="space-y-3">
                 <PHXInput
-                  label="Minimum length (seconds)"
-                  placeholder="Enter minimum length"
-                  type="number"
-                  register={register("minimum_length", {
+                  label="Start date"
+                  type="date"
+                  register={register("start_date", {
                     required: true,
-                    validate: (value) => !Number.isNaN(Number(value)),
                   })}
                   errorType="required-field"
-                  error={!!errors.minimum_length}
+                  error={!!errors.start_date}
                 />
                 <PHXInput
-                  label="Priority"
-                  placeholder="Enter priority"
-                  type="number"
-                  register={register("priority", {
+                  label="End date"
+                  type="date"
+                  register={register("end_date")}
+                  error={false}
+                />
+                <PHXInput
+                  label="Reset time"
+                  type="time"
+                  register={register("reset_time", {
                     required: true,
-                    validate: (value) => !Number.isNaN(Number(value)),
                   })}
                   errorType="required-field"
-                  error={!!errors.priority}
+                  error={!!errors.reset_time}
                 />
               </div>
-            </div>
-          </PHXCard>
+            </PHXCard>
+          </div>
         </div>
+      </PHXFormWrap>
 
-        <div className="col-span-1 space-y-4">
-          <PHXCard primaryHeader title="Visibility">
-            <div className="grid gap-2">
-              <PHXSelect
-                label="Active status"
-                defaultValue={"true"}
-                register={register("is_active", { required: true })}
-              >
-                {[
-                  { value: "true", label: "Active" },
-                  { value: "false", label: "Inactive" },
-                ].map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </PHXSelect>
-              <PHXSelect
-                label="Spotlight"
-                defaultValue={"false"}
-                register={register("is_spotlight", { required: true })}
-              >
-                {[
-                  { value: "false", label: "No" },
-                  { value: "true", label: "Yes" },
-                ].map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </PHXSelect>
-            </div>
-          </PHXCard>
-
-          <PHXCard primaryHeader title="Scheduling">
-            <div className="space-y-3">
-              <PHXInput
-                label="Start date"
-                type="date"
-                register={register("start_date", {
-                  required: true,
-                })}
-                errorType="required-field"
-                error={!!errors.start_date}
-              />
-              <PHXInput
-                label="End date"
-                type="date"
-                register={register("end_date")}
-                error={false}
-              />
-              <PHXInput
-                label="Reset time"
-                type="time"
-                register={register("reset_time", {
-                  required: true,
-                })}
-                errorType="required-field"
-                error={!!errors.reset_time}
-              />
-            </div>
-          </PHXCard>
-        </div>
-      </div>
-    </PHXFormWrap>
+      {showDeleteModal && mission && (
+        <DeleteMissionModal
+          show={showDeleteModal}
+          onClose={() => setShowDeleteModal(false)}
+          selectedMissionIds={[mission.id]}
+          onDeleteSuccess={() => {
+            setShowDeleteModal(false);
+            router.push("/missions");
+          }}
+          content="Are you sure you want to delete this mission?"
+        />
+      )}
+    </>
   );
 }
