@@ -21,6 +21,7 @@ interface MissionFormData {
   frequency_type: "once" | "daily" | "weekly" | "monthly";
   start_date: string;
   end_date: string;
+  minimum_length: string;
   is_active: "true" | "false";
   is_spotlight: "true" | "false";
   media_type: string;
@@ -43,9 +44,10 @@ export default function AddMissionForm() {
       frequency_type: "once",
       start_date: "",
       end_date: "",
+      minimum_length: "",
       is_active: "true",
       is_spotlight: "false",
-      media_type: "",
+      media_type: "video",
       priority: "",
       reward_points: "",
       reset_time: "00:00",
@@ -64,6 +66,7 @@ export default function AddMissionForm() {
             frequency_type: formData.frequency_type,
             start_date: formData.start_date,
             end_date: formData.end_date || null,
+            minimum_length: Number(formData.minimum_length),
             is_active: formData.is_active === "true",
             is_spotlight: formData.is_spotlight === "true",
             media_type: formData.media_type,
@@ -115,6 +118,18 @@ export default function AddMissionForm() {
                 placeholder="Enter description"
                 rows={8}
                 register={register("description")}
+              />
+
+              <PHXInput
+                label="Reward points"
+                placeholder="Enter reward points"
+                type="number"
+                register={register("reward_points", {
+                  required: true,
+                  validate: (value) => !Number.isNaN(Number(value)),
+                })}
+                errorType="required-field"
+                error={!!errors.reward_points}
               />
 
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -170,15 +185,15 @@ export default function AddMissionForm() {
               </div>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <PHXInput
-                  label="Reward points"
-                  placeholder="Enter reward points"
+                  label="Minimum length (seconds)"
+                  placeholder="Enter minimum length"
                   type="number"
-                  register={register("reward_points", {
+                  register={register("minimum_length", {
                     required: true,
                     validate: (value) => !Number.isNaN(Number(value)),
                   })}
                   errorType="required-field"
-                  error={!!errors.reward_points}
+                  error={!!errors.minimum_length}
                 />
                 <PHXInput
                   label="Priority"
