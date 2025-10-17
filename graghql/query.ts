@@ -3,6 +3,7 @@ interface SortParams {
   fieldSort: string;
   sortDirection: "asc" | "desc" | "asc_nulls_last" | "desc_nulls_last";
   status?: string;
+  missionId?: string;
 }
 
 export const buildListMissionsQuery = ({
@@ -130,6 +131,147 @@ export const buildSearchMissionsQuery = ({
   };
 };
 
+export const buildListMissionSubmissionsQuery = ({
+  pagination,
+  fieldSort,
+  sortDirection,
+  status,
+  missionId,
+}: SortParams) => {
+  return {
+    keyResult: "robot_motion_mission_submissions",
+    query: `
+      query MissionSubmissions {
+        robot_motion_mission_submissions(
+          limit: 10,
+          offset: ${pagination * 10},
+          order_by: {${fieldSort}: ${sortDirection}},
+          where: {
+            deleted_at: {_is_null: true}${
+              status !== "all" && status
+                ? `, status: {_eq: "${status}"}`
+                : ""
+            }
+            ${missionId ? `, mission_id: {_eq: "${missionId}"}` : ""}
+          }
+        ) {
+          id
+          mission_id
+          mission {
+            title
+          }
+          user_id
+          user {
+            full_name
+          }
+          media_url
+          status
+          points_awarded
+          processed_at
+          created_at
+        }
+
+        robot_motion_mission_submissions_aggregate(
+          where: {
+            deleted_at: {_is_null: true}${
+              status !== "all" && status
+                ? `, status: {_eq: "${status}"}`
+                : ""
+            }
+            ${missionId ? `, mission_id: {_eq: "${missionId}"}` : ""}
+          }
+        ) {
+          aggregate {
+            count
+          }
+        }
+      }
+    `,
+  };
+};
+
+export const buildSearchMissionSubmissionsQuery = ({
+  pagination,
+  fieldSort,
+  sortDirection,
+  status,
+  missionId,
+}: SortParams) => {
+  return {
+    enable: true,
+    keyResult: "robot_motion_mission_submissions",
+    query: `
+      query SearchMissionSubmissions {
+        robot_motion_mission_submissions(
+          limit: 10,
+          offset: ${pagination * 10},
+          order_by: {${fieldSort}: ${sortDirection}},
+          where: {
+            _or: [
+              {id: {_ilike: "%@value%"}},
+              {mission_id: {_ilike: "%@value%"}},
+              {media_url: {_ilike: "%@value%"}}
+            ],
+            deleted_at: {_is_null: true}${
+              status !== "all" && status
+                ? `, status: {_eq: "${status}"}`
+                : ""
+            }
+            ${missionId ? `, mission_id: {_eq: "${missionId}"}` : ""}
+          }
+        ) {
+          id
+          mission_id
+          mission {
+            title
+          }
+          user_id
+          user {
+            full_name
+          }
+          media_url
+          status
+          points_awarded
+          processed_at
+          created_at
+        }
+
+        robot_motion_mission_submissions_aggregate(
+          where: {
+            _or: [
+              {id: {_ilike: "%@value%"}},
+              {mission_id: {_ilike: "%@value%"}},
+              {media_url: {_ilike: "%@value%"}}
+            ],
+            deleted_at: {_is_null: true}${
+              status !== "all" && status
+                ? `, status: {_eq: "${status}"}`
+                : ""
+            }
+            ${missionId ? `, mission_id: {_eq: "${missionId}"}` : ""}
+          }
+        ) {
+          aggregate {
+            count
+          }
+        }
+      }
+    `,
+  };
+};
+
+export const GetMissionOptionsDocument = `
+  query GetMissionOptions {
+    robot_motion_missions(
+      where: {deleted_at: {_is_null: true}},
+      order_by: {title: asc}
+    ) {
+      id
+      title
+    }
+  }
+`;
+
 export const CountMissionsByStatusDocument = `
   query CountMissionsByStatus  {
     active_missions: robot_motion_missions_aggregate(where: {is_active: {_eq: true}, deleted_at: {_is_null: true}}) {
@@ -138,6 +280,72 @@ export const CountMissionsByStatusDocument = `
       }
     }
     inactive_missions: robot_motion_missions_aggregate(where: {is_active: {_eq: false}, deleted_at: {_is_null: true}}) {
+      aggregate {
+        count
+      }
+    }
+  }
+`;
+
+export const GetMissionSubmissionByIdDocument = `
+  query GetMissionSubmissionById($id: uuid!) {
+    robot_motion_mission_submissions(
+      where: {id: {_eq: $id}, deleted_at: {_is_null: true}}
+    ) {
+      id
+      mission_id
+      mission {
+        id
+        title
+        description
+        reward_points
+      }
+      user_id
+      user {
+        full_name
+      }
+      media_url
+      status
+      points_awarded
+      note
+      created_at
+      processed_at
+      ai_evaluations(where: {deleted_at: {_is_null: true}}) {
+        id
+        provider
+        verdict
+        confidence
+        result_json
+        started_at
+        finished_at
+      }
+    }
+  }
+`;
+
+export const CountMissionSubmissionsByStatusDocument = `
+  query CountMissionSubmissionsByStatus {
+    all: robot_motion_mission_submissions_aggregate(where: {deleted_at: {_is_null: true}}) {
+      aggregate {
+        count
+      }
+    }
+    submitted: robot_motion_mission_submissions_aggregate(where: {status: {_eq: "submitted"}, deleted_at: {_is_null: true}}) {
+      aggregate {
+        count
+      }
+    }
+    processing: robot_motion_mission_submissions_aggregate(where: {status: {_eq: "processing"}, deleted_at: {_is_null: true}}) {
+      aggregate {
+        count
+      }
+    }
+    completed: robot_motion_mission_submissions_aggregate(where: {status: {_eq: "completed"}, deleted_at: {_is_null: true}}) {
+      aggregate {
+        count
+      }
+    }
+    failed: robot_motion_mission_submissions_aggregate(where: {status: {_eq: "failed"}, deleted_at: {_is_null: true}}) {
       aggregate {
         count
       }

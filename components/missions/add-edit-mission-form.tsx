@@ -139,6 +139,11 @@ export default function AddEditMissionForm({
         onSubmit={handleSubmit(onSubmit)}
         loading={isLoading}
         size="medium"
+        isExport
+        exportText="View Submissions"
+        onExport={() => {
+          router.push(`/missions/submissions?missionId=${mission?.id}`);
+        }}
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="col-span-1 md:col-span-2">
