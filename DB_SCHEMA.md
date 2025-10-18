@@ -35,7 +35,6 @@ Stores information about available missions.
 | is_spotlight   | BOOLEAN   | Whether the mission is featured                          |
 | media_type     | STRING    | Type of media (video, audio)                             |
 | priority       | INTEGER   | Display priority                                         |
-| target_value   | INTEGER   | Target to achieve per period                             |
 | reward_points  | INTEGER   | Points awarded for completion                            |
 | reset_time     | TIME      | Time of day when the mission resets                      |
 | created_at     | TIMESTAMP | Record creation timestamp                                |

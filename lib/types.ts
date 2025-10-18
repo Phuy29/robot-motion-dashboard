@@ -1,4 +1,11 @@
-export type TabKey = "all" | "active" | "inactive";
+export type TabKey =
+  | "all"
+  | "active"
+  | "inactive"
+  | "submitted"
+  | "processing"
+  | "completed"
+  | "failed";
 
 export type SortParams = {
   pagination: number;

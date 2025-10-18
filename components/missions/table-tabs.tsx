@@ -24,16 +24,14 @@ export default function TableTabs({
 }: Readonly<IProps>) {
   return isLoading ? (
     <div
-      className={`grid grid-cols-1 flex-wrap gap-x-4 pb-4 md:grid-cols-${tabs.length}`}
+      className={`grid grid-cols-1 flex-wrap gap-x-4 md:grid-cols-${tabs.length}`}
     >
       {[...Array(tabs.length)].map((_, index) => (
         <PHXSkeleton key={index} className="pb-2" type="only-report" />
       ))}
     </div>
   ) : (
-    <div
-      className={`grid grid-cols-1 flex-wrap pb-4 md:grid-cols-${tabs.length}`}
-    >
+    <div className={`grid grid-cols-1 flex-wrap md:grid-cols-${tabs.length}`}>
       {tabs.map((item) => (
         <button
           key={item.name}

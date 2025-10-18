@@ -123,7 +123,6 @@ export function MissionTable() {
       <span className="text-gray-700 capitalize">{value}</span>
     ),
     is_active: (value: boolean) => {
-      console.log(value);
       switch (value) {
         case true:
           return <PHXBadge type="success" text="Active" />;
@@ -144,7 +143,7 @@ export function MissionTable() {
       }
     },
     reward_points: (value: number) => (
-      <span className="font-medium text-yellow-600">{value} points</span>
+      <span className="font-medium">{value} points</span>
     ),
     mission_submissions_aggregate: (_: unknown, item: Mission) => (
       <span className="font-medium">
