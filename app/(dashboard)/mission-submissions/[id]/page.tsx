@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useParams } from "next/navigation";
 import {
   PHXBadge,
@@ -60,6 +60,177 @@ const statusBadge = (status: MissionSubmissionDetail["status"]) => {
     default:
       return <span className="text-gray-700 capitalize">{status}</span>;
   }
+};
+
+const safeParseJson = (value: unknown) => {
+  if (typeof value === "string") {
+    return JSON.parse(value);
+  }
+
+  if (value && typeof value === "object") {
+    return value;
+  }
+
+  return null;
+};
+
+const toStringArray = (value: unknown) => {
+  if (!Array.isArray(value)) {
+    return [] as string[];
+  }
+  return value.filter((item): item is string => typeof item === "string");
+};
+
+const renderEvaluationResult = (value: unknown): ReactNode => {
+  const fallback = (
+    <pre className="mt-2 overflow-auto rounded bg-gray-900 p-3 text-sm text-gray-100">
+      <code className="font-mono whitespace-pre-wrap break-words">
+        {formatJson(value)}
+      </code>
+    </pre>
+  );
+
+  const parsed = safeParseJson(value);
+
+  if (!parsed || typeof parsed !== "object") {
+    return fallback;
+  }
+
+  const candidates = (parsed as Record<string, unknown>).candidates;
+  let nestedText: string | null = null;
+
+  if (Array.isArray(candidates) && candidates.length > 0) {
+    const firstCandidate = candidates[0];
+    if (firstCandidate && typeof firstCandidate === "object") {
+      const content = (firstCandidate as Record<string, unknown>).content;
+      if (content && typeof content === "object") {
+        const parts = (content as Record<string, unknown>).parts;
+        if (Array.isArray(parts) && parts.length > 0) {
+          const firstPart = parts[0];
+          if (firstPart && typeof firstPart === "object") {
+            const text = (firstPart as Record<string, unknown>).text;
+            if (typeof text === "string") {
+              nestedText = text;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  const detail = nestedText ? safeParseJson(nestedText) : null;
+
+  if (detail && typeof detail === "object") {
+    const detailRecord = detail as Record<string, unknown>;
+    const verdict =
+      typeof detailRecord.verdict === "string" ? detailRecord.verdict : "-";
+    const confidence =
+      typeof detailRecord.confidence === "string"
+        ? detailRecord.confidence
+        : "-";
+    const note = typeof detailRecord.note === "string" ? detailRecord.note : "";
+    const passed =
+      typeof detailRecord.passed === "boolean"
+        ? detailRecord.passed
+        : undefined;
+    const score =
+      typeof detailRecord.score === "number" ? detailRecord.score : undefined;
+    const reasons = toStringArray(detailRecord.reasons);
+    const keywords = toStringArray(detailRecord.keywords);
+
+    return (
+      <div className="space-y-4">
+        <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+          <div className="grid gap-4 md:grid-cols-3">
+            <div>
+              <p className="text-xs font-semibold uppercase text-gray-500">
+                Verdict
+              </p>
+              <p className="mt-1 text-base font-medium text-gray-900">
+                {verdict}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase text-gray-500">
+                Confidence
+              </p>
+              <p className="mt-1 text-base font-medium text-gray-900">
+                {confidence}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase text-gray-500">
+                Score
+              </p>
+              <p className="mt-1 text-base font-medium text-gray-900">
+                {score !== undefined ? `${score}/100` : "-"}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase text-gray-500">
+                Passed
+              </p>
+              <p className="mt-1 text-base font-medium text-gray-900">
+                {passed !== undefined ? (passed ? "Yes" : "No") : "-"}
+              </p>
+            </div>
+          </div>
+
+          {note && (
+            <div className="mt-4">
+              <p className="text-xs font-semibold uppercase text-gray-500">
+                Note
+              </p>
+              <p className="mt-1 whitespace-pre-wrap text-sm text-gray-700">
+                {note}
+              </p>
+            </div>
+          )}
+
+          {reasons.length > 0 && (
+            <div className="mt-4">
+              <p className="text-xs font-semibold uppercase text-gray-500">
+                Reasons
+              </p>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-gray-700">
+                {reasons.map((reason, index) => (
+                  <li key={`${reason}-${index}`}>{reason}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {keywords.length > 0 && (
+            <div className="mt-4">
+              <p className="text-xs font-semibold uppercase text-gray-500">
+                Keywords
+              </p>
+              <div className="mt-1 flex flex-wrap gap-2">
+                {keywords.map((keyword) => (
+                  <span
+                    key={keyword}
+                    className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700"
+                  >
+                    {keyword}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <details className="rounded-lg border border-gray-200 bg-white p-3 text-sm">
+          <summary className="cursor-pointer font-medium text-gray-900">
+            Raw response
+          </summary>
+
+          {fallback}
+        </details>
+      </div>
+    );
+  }
+
+  return fallback;
 };
 
 const formatDate = (value: string | null) => {
@@ -200,10 +371,7 @@ export default function Page() {
                     ) : (
                       <div className="space-y-6">
                         {aiEvaluations.map((evaluation) => (
-                          <div
-                            key={evaluation.id}
-                            className="rounded-md border border-gray-200 p-4"
-                          >
+                          <div key={evaluation.id}>
                             <div className="grid gap-4 md:grid-cols-2">
                               <div>
                                 <p className="text-sm text-gray-500">
@@ -244,11 +412,9 @@ export default function Page() {
                                 </p>
                               </div>
                             </div>
-                            <div className="mt-4">
+                            <div className="mt-4 space-y-2">
                               <p className="text-sm text-gray-500">Result</p>
-                              <pre className="mt-1 overflow-auto rounded bg-gray-50 p-3 text-sm text-gray-800">
-                                {formatJson(evaluation.result_json)}
-                              </pre>
+                              {renderEvaluationResult(evaluation.result_json)}
                             </div>
                           </div>
                         ))}
