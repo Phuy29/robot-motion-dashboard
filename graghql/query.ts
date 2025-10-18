@@ -65,6 +65,99 @@ export const buildListMissionsQuery = ({
   };
 };
 
+export const buildListPlayersQuery = ({
+  pagination,
+  fieldSort,
+  sortDirection,
+}: SortParams) => {
+  return {
+    keyResult: "robot_motion_players",
+    query: `
+      query Players {
+        robot_motion_players(
+          limit: 10,
+          offset: ${pagination * 10},
+          order_by: {${fieldSort}: ${sortDirection}},
+          where: {deleted_at: {_is_null: true}}
+        ) {
+          id
+          user_id
+          user {
+            full_name
+            email
+          }
+          level
+          available_points
+          total_points
+          created_at
+          updated_at
+        }
+
+        robot_motion_players_aggregate(where: {deleted_at: {_is_null: true}}) {
+          aggregate {
+            count
+          }
+        }
+      }
+    `,
+  };
+};
+
+export const buildSearchPlayersQuery = ({
+  pagination,
+  fieldSort,
+  sortDirection,
+}: SortParams) => {
+  return {
+    enable: true,
+    keyResult: "robot_motion_players",
+    query: `
+      query SearchPlayers {
+        robot_motion_players(
+          limit: 10,
+          offset: ${pagination * 10},
+          order_by: {${fieldSort}: ${sortDirection}},
+          where: {
+            _or: [
+              {id: {_ilike: "%@value%"}},
+              {user_id: {_cast: {String: {_ilike: "%@value%"}}}},
+              {level: {_cast: {String: {_ilike: "%@value%"}}}}
+            ],
+            deleted_at: {_is_null: true}
+          }
+        ) {
+          id
+          user_id
+          user {
+            full_name
+            email
+          }
+          level
+          available_points
+          total_points
+          created_at
+          updated_at
+        }
+
+        robot_motion_players_aggregate(
+          where: {
+            _or: [
+              {id: {_ilike: "%@value%"}},
+              {user_id: {_cast: {String: {_ilike: "%@value%"}}}},
+              {level: {_cast: {String: {_ilike: "%@value%"}}}}
+            ],
+            deleted_at: {_is_null: true}
+          }
+        ) {
+          aggregate {
+            count
+          }
+        }
+      }
+    `,
+  };
+};
+
 export const buildSearchMissionsQuery = ({
   pagination,
   fieldSort,
@@ -261,9 +354,7 @@ export const buildListMissionSubmissionsQuery = ({
           order_by: {${fieldSort}: ${sortDirection}},
           where: {
             deleted_at: {_is_null: true}${
-              status !== "all" && status
-                ? `, status: {_eq: "${status}"}`
-                : ""
+              status !== "all" && status ? `, status: {_eq: "${status}"}` : ""
             }
             ${missionId ? `, mission_id: {_eq: "${missionId}"}` : ""}
           }
@@ -287,9 +378,7 @@ export const buildListMissionSubmissionsQuery = ({
         robot_motion_mission_submissions_aggregate(
           where: {
             deleted_at: {_is_null: true}${
-              status !== "all" && status
-                ? `, status: {_eq: "${status}"}`
-                : ""
+              status !== "all" && status ? `, status: {_eq: "${status}"}` : ""
             }
             ${missionId ? `, mission_id: {_eq: "${missionId}"}` : ""}
           }
@@ -326,9 +415,7 @@ export const buildSearchMissionSubmissionsQuery = ({
               {media_url: {_ilike: "%@value%"}}
             ],
             deleted_at: {_is_null: true}${
-              status !== "all" && status
-                ? `, status: {_eq: "${status}"}`
-                : ""
+              status !== "all" && status ? `, status: {_eq: "${status}"}` : ""
             }
             ${missionId ? `, mission_id: {_eq: "${missionId}"}` : ""}
           }
@@ -357,9 +444,7 @@ export const buildSearchMissionSubmissionsQuery = ({
               {media_url: {_ilike: "%@value%"}}
             ],
             deleted_at: {_is_null: true}${
-              status !== "all" && status
-                ? `, status: {_eq: "${status}"}`
-                : ""
+              status !== "all" && status ? `, status: {_eq: "${status}"}` : ""
             }
             ${missionId ? `, mission_id: {_eq: "${missionId}"}` : ""}
           }
@@ -381,6 +466,22 @@ export const GetMissionOptionsDocument = `
     ) {
       id
       title
+    }
+  }
+`;
+
+export const GetPlayerByIdDocument = `
+  query GetPlayerById($id: uuid!) {
+    robot_motion_players(
+      where: {id: {_eq: $id}, deleted_at: {_is_null: true}}
+    ) {
+      id
+      user_id
+      level
+      available_points
+      total_points
+      created_at
+      updated_at
     }
   }
 `;
@@ -413,6 +514,16 @@ export const GetRewardByIdDocument = `
       is_active
       created_at
       updated_at
+    }
+  }
+`;
+
+export const CountPlayersDocument = `
+  query CountPlayers {
+    robot_motion_players_aggregate(where: {deleted_at: {_is_null: true}}) {
+      aggregate {
+        count
+      }
     }
   }
 `;

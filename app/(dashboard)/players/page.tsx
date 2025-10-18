@@ -1,9 +1,15 @@
 "use client";
 
+import { PlayerTable } from "@/components/players/player-table";
+import { PHXCard, PHXHeaderBar } from "phx-react";
+
 export default function Players() {
   return (
     <>
-      <div>Work in progress - Players</div>
+      <PHXHeaderBar title="Players" addNew={false} />
+      <PHXCard>
+        <PlayerTable />
+      </PHXCard>
     </>
   );
 }
