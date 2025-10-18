@@ -131,6 +131,119 @@ export const buildSearchMissionsQuery = ({
   };
 };
 
+export const buildListRewardsQuery = ({
+  pagination,
+  fieldSort,
+  sortDirection,
+  status,
+}: SortParams) => {
+  return {
+    keyResult: "robot_motion_reward_catalog",
+    query: `
+      query Rewards {
+        robot_motion_reward_catalog(
+          limit: 10,
+          offset: ${pagination * 10},
+          order_by: {${fieldSort}: ${sortDirection}},
+          where: {
+            deleted_at: {_is_null: true},
+            ${
+              status !== "all"
+                ? `is_active: {_eq: ${status === "active" ? "true" : "false"}}`
+                : ""
+            }
+          }
+        ) {
+          id
+          name
+          description
+          cost_points
+          stock
+          is_active
+          created_at
+          updated_at
+        }
+
+        robot_motion_reward_catalog_aggregate(
+          where: {
+            deleted_at: {_is_null: true},
+            ${
+              status !== "all"
+                ? `is_active: {_eq: ${status === "active" ? "true" : "false"}}`
+                : ""
+            }
+          }
+        ) {
+          aggregate {
+            count
+          }
+        }
+      }
+    `,
+  };
+};
+
+export const buildSearchRewardsQuery = ({
+  pagination,
+  fieldSort,
+  sortDirection,
+  status,
+}: SortParams) => {
+  return {
+    enable: true,
+    keyResult: "robot_motion_reward_catalog",
+    query: `
+      query SearchRewards {
+        robot_motion_reward_catalog(
+          limit: 10,
+          offset: ${pagination * 10},
+          order_by: {${fieldSort}: ${sortDirection}},
+          where: {
+            _or: [
+              {name: {_ilike: "%@value%"}},
+              {description: {_ilike: "%@value%"}}
+            ],
+            deleted_at: {_is_null: true},
+            ${
+              status !== "all"
+                ? `is_active: {_eq: ${status === "active" ? "true" : "false"}}`
+                : ""
+            }
+          }
+        ) {
+          id
+          name
+          description
+          cost_points
+          stock
+          is_active
+          created_at
+          updated_at
+        }
+
+        robot_motion_reward_catalog_aggregate(
+          where: {
+            _or: [
+              {name: {_ilike: "%@value%"}},
+              {description: {_ilike: "%@value%"}}
+            ],
+            deleted_at: {_is_null: true},
+            ${
+              status !== "all"
+                ? `is_active: {_eq: ${status === "active" ? "true" : "false"}}`
+                : ""
+            }
+          }
+        ) {
+          aggregate {
+            count
+          }
+        }
+      }
+    `,
+  };
+};
+
 export const buildListMissionSubmissionsQuery = ({
   pagination,
   fieldSort,
@@ -268,6 +381,38 @@ export const GetMissionOptionsDocument = `
     ) {
       id
       title
+    }
+  }
+`;
+
+export const CountRewardsByStatusDocument = `
+  query CountRewardsByStatus {
+    active_rewards: robot_motion_reward_catalog_aggregate(where: {is_active: {_eq: true}, deleted_at: {_is_null: true}}) {
+      aggregate {
+        count
+      }
+    }
+    inactive_rewards: robot_motion_reward_catalog_aggregate(where: {is_active: {_eq: false}, deleted_at: {_is_null: true}}) {
+      aggregate {
+        count
+      }
+    }
+  }
+`;
+
+export const GetRewardByIdDocument = `
+  query GetRewardById($id: uuid!) {
+    robot_motion_reward_catalog(
+      where: {id: {_eq: $id}, deleted_at: {_is_null: true}}
+    ) {
+      id
+      name
+      description
+      cost_points
+      stock
+      is_active
+      created_at
+      updated_at
     }
   }
 `;
