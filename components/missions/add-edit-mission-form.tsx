@@ -142,7 +142,7 @@ export default function AddEditMissionForm({
         isExport
         exportText="View Submissions"
         onExport={() => {
-          router.push(`/missions/submissions?missionId=${mission?.id}`);
+          router.push(`/mission-submissions?missionId=${mission?.id}`);
         }}
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

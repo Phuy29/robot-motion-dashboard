@@ -292,7 +292,7 @@ export function MissionSubmissionsTable() {
       />
 
       <PHXTableV3
-        editActionLink="/missions/submissions/"
+        editActionLink="/mission-submissions/"
         router={router}
         list={listQuery}
         search={searchQuery}

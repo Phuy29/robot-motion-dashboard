@@ -74,17 +74,9 @@ const formatJson = (value: unknown) => {
     return "-";
   }
   if (typeof value === "string") {
-    try {
-      return JSON.stringify(JSON.parse(value), null, 2);
-    } catch (error) {
-      return value;
-    }
+    return JSON.stringify(JSON.parse(value), null, 2);
   }
-  try {
-    return JSON.stringify(value, null, 2);
-  } catch (error) {
-    return String(value);
-  }
+  return JSON.stringify(value, null, 2);
 };
 
 export default function Page() {
