@@ -11,6 +11,7 @@ import {
 } from "phx-react";
 import { GetMissionSubmissionByIdDocument } from "@/graghql/query";
 import { useRouter } from "next/navigation";
+import { MissionSubmissionStatus } from "@/lib/constant";
 
 interface MissionInfo {
   id: string;
@@ -38,7 +39,7 @@ interface MissionSubmissionDetail {
     full_name: string | null;
   } | null;
   media_url: string | null;
-  status: "submitted" | "processing" | "completed" | "failed" | string;
+  status: MissionSubmissionStatus;
   points_awarded: number | null;
   note: string | null;
   created_at: string;
@@ -48,14 +49,14 @@ interface MissionSubmissionDetail {
 
 const statusBadge = (status: MissionSubmissionDetail["status"]) => {
   switch (status) {
-    case "submitted":
+    case MissionSubmissionStatus.Submitted:
       return <PHXBadge type="default" text="Submitted" />;
-    case "processing":
+    case MissionSubmissionStatus.Processing:
       return <PHXBadge type="warning" text="Processing" />;
-    case "completed":
-      return <PHXBadge type="success" text="Completed" />;
-    case "failed":
-      return <PHXBadge type="danger" text="Failed" />;
+    case MissionSubmissionStatus.Approved:
+      return <PHXBadge type="success" text="Approved" />;
+    case MissionSubmissionStatus.Rejected:
+      return <PHXBadge type="danger" text="Reject" />;
     default:
       return <span className="text-gray-700 capitalize">{status}</span>;
   }

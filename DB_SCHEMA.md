@@ -61,21 +61,21 @@ Represents individual periods generated for recurring missions.
 
 Tracks player submissions for missions.
 
-| Column         | Type         | Description                                                  |
-| -------------- | ------------ | ------------------------------------------------------------ |
-| id             | UUID (PK)    | Unique identifier                                            |
-| mission_id     | UUID (FK)    | Reference to missions table                                  |
-| period_id      | UUID (FK)    | Reference to mission_periods table                           |
-| player_id      | UUID (FK)    | Reference to players table                                   |
-| user_id        | INTEGER (FK) | Reference to users table in public schema                    |
-| media_url      | STRING       | URL to submitted media                                       |
-| status         | STRING       | Submission status (submitted, processing, completed, failed) |
-| points_awarded | INTEGER      | Points awarded for this submission                           |
-| processed_at   | TIMESTAMP    | When the submission was processed                            |
-| note           | TEXT         | Additional notes                                             |
-| created_at     | TIMESTAMP    | Record creation timestamp                                    |
-| updated_at     | TIMESTAMP    | Record last update timestamp                                 |
-| deleted_at     | TIMESTAMP    | Soft delete timestamp                                        |
+| Column         | Type         | Description                                                   |
+| -------------- | ------------ | ------------------------------------------------------------- |
+| id             | UUID (PK)    | Unique identifier                                             |
+| mission_id     | UUID (FK)    | Reference to missions table                                   |
+| period_id      | UUID (FK)    | Reference to mission_periods table                            |
+| player_id      | UUID (FK)    | Reference to players table                                    |
+| user_id        | INTEGER (FK) | Reference to users table in public schema                     |
+| media_url      | STRING       | URL to submitted media                                        |
+| status         | STRING       | Submission status (submitted, processing, approved, rejected) |
+| points_awarded | INTEGER      | Points awarded for this submission                            |
+| processed_at   | TIMESTAMP    | When the submission was processed                             |
+| note           | TEXT         | Additional notes                                              |
+| created_at     | TIMESTAMP    | Record creation timestamp                                     |
+| updated_at     | TIMESTAMP    | Record last update timestamp                                  |
+| deleted_at     | TIMESTAMP    | Soft delete timestamp                                         |
 
 ### 5. user_media
 

@@ -1,3 +1,5 @@
+import { MissionSubmissionStatus } from "@/lib/constant";
+
 interface SortParams {
   pagination: number;
   fieldSort: string;
@@ -586,22 +588,22 @@ export const CountMissionSubmissionsByStatusDocument = `
         count
       }
     }
-    submitted: robot_motion_mission_submissions_aggregate(where: {status: {_eq: "submitted"}, deleted_at: {_is_null: true}}) {
+    submitted: robot_motion_mission_submissions_aggregate(where: {status: {_eq: ${MissionSubmissionStatus.Submitted}}, deleted_at: {_is_null: true}}) {
       aggregate {
         count
       }
     }
-    processing: robot_motion_mission_submissions_aggregate(where: {status: {_eq: "processing"}, deleted_at: {_is_null: true}}) {
+    processing: robot_motion_mission_submissions_aggregate(where: {status: {_eq: ${MissionSubmissionStatus.Processing}}, deleted_at: {_is_null: true}}) {
       aggregate {
         count
       }
     }
-    completed: robot_motion_mission_submissions_aggregate(where: {status: {_eq: "completed"}, deleted_at: {_is_null: true}}) {
+    approved: robot_motion_mission_submissions_aggregate(where: {status: {_eq: ${MissionSubmissionStatus.Approved}}, deleted_at: {_is_null: true}}) {
       aggregate {
         count
       }
     }
-    failed: robot_motion_mission_submissions_aggregate(where: {status: {_eq: "failed"}, deleted_at: {_is_null: true}}) {
+    rejected: robot_motion_mission_submissions_aggregate(where: {status: {_eq: ${MissionSubmissionStatus.Rejected}}, deleted_at: {_is_null: true}}) {
       aggregate {
         count
       }

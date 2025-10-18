@@ -4,8 +4,8 @@ export type TabKey =
   | "inactive"
   | "submitted"
   | "processing"
-  | "completed"
-  | "failed";
+  | "approved"
+  | "rejected";
 
 export type SortParams = {
   pagination: number;

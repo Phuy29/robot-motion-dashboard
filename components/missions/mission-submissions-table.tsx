@@ -7,6 +7,7 @@ import {
   CountMissionSubmissionsByStatusDocument,
   GetMissionOptionsDocument,
 } from "@/graghql/query";
+import { MissionSubmissionStatus } from "@/lib/constant";
 import { TabKey } from "@/lib/types";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PHXBadge, PHXDropdown, PHXTableV3 } from "phx-react";
@@ -24,7 +25,7 @@ interface MissionSubmission {
     full_name: string | null;
   } | null;
   media_url: string;
-  status: "submitted" | "processing" | "completed" | "failed";
+  status: MissionSubmissionStatus;
   points_awarded: number | null;
   processed_at: string | null;
   created_at: string;
@@ -65,8 +66,8 @@ const useMissionSubmissionCounts = () => {
     all: 0,
     submitted: 0,
     processing: 0,
-    completed: 0,
-    failed: 0,
+    approved: 0,
+    rejected: 0,
   });
 
   const fetchCounts = useCallback(async () => {
@@ -79,10 +80,10 @@ const useMissionSubmissionCounts = () => {
       const all = data?.all?.aggregate?.count ?? 0;
       const submitted = data?.submitted?.aggregate?.count ?? 0;
       const processing = data?.processing?.aggregate?.count ?? 0;
-      const completed = data?.completed?.aggregate?.count ?? 0;
-      const failed = data?.failed?.aggregate?.count ?? 0;
+      const approved = data?.approved?.aggregate?.count ?? 0;
+      const rejected = data?.rejected?.aggregate?.count ?? 0;
 
-      setCounts({ all, submitted, processing, completed, failed });
+      setCounts({ all, submitted, processing, approved, rejected });
     } catch (error) {
       console.error("Failed to fetch mission submission counts:", error);
     } finally {
@@ -99,8 +100,8 @@ const useMissionSubmissionCounts = () => {
       all: counts.all,
       submitted: counts.submitted,
       processing: counts.processing,
-      completed: counts.completed,
-      failed: counts.failed,
+      approved: counts.approved,
+      rejected: counts.rejected,
     }),
     [counts]
   );
@@ -212,14 +213,14 @@ export function MissionSubmissionsTable() {
     ),
     status: (value: MissionSubmission["status"]) => {
       switch (value) {
-        case "submitted":
+        case MissionSubmissionStatus.Submitted:
           return <PHXBadge type="default" text="Submitted" />;
-        case "processing":
+        case MissionSubmissionStatus.Processing:
           return <PHXBadge type="warning" text="Processing" />;
-        case "completed":
-          return <PHXBadge type="success" text="Completed" />;
-        case "failed":
-          return <PHXBadge type="danger" text="Failed" />;
+        case MissionSubmissionStatus.Approved:
+          return <PHXBadge type="success" text="Approved" />;
+        case MissionSubmissionStatus.Rejected:
+          return <PHXBadge type="danger" text="Rejected" />;
         default:
           return <span className="text-gray-700 capitalize">{value}</span>;
       }
@@ -268,14 +269,14 @@ export function MissionSubmissionsTable() {
             key: "processing",
           },
           {
-            name: "Completed",
-            count: missionSubmissionCounts.completed,
-            key: "completed",
+            name: "Approved",
+            count: missionSubmissionCounts.approved,
+            key: "approved",
           },
           {
-            name: "Failed",
-            count: missionSubmissionCounts.failed,
-            key: "failed",
+            name: "Rejected",
+            count: missionSubmissionCounts.rejected,
+            key: "rejected",
           },
         ]}
         onChange={(newTabKey) => {
