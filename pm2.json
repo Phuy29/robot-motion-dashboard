@@ -1,7 +1,7 @@
 {
     "apps": [
       {
-        "name": "lms-quiz",
+        "name": "robot-motion-dashboard",
         "script": "yarn",
         "args": "start",
         "interpreter": "/bin/bash",
