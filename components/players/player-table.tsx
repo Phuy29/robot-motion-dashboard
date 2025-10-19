@@ -3,22 +3,10 @@
 import {
   buildListPlayersQuery,
   buildSearchPlayersQuery,
-  CountPlayersDocument,
 } from "@/graghql/query";
 import { useRouter } from "next/navigation";
 import { PHXTableV3 } from "phx-react";
-import { PHXClientQueryV3 } from "phx-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
-
-interface Player {
-  id: string;
-  user_id: number;
-  level: number;
-  available_points: number;
-  total_points: number;
-  created_at: string;
-  updated_at: string | null;
-}
+import { useMemo, useState } from "react";
 
 const fieldSort = "created_at";
 const sortDirection = "desc";
@@ -41,32 +29,6 @@ const thBody = [
   "total_points",
   "created_at",
 ];
-
-const usePlayerCounts = () => {
-  const [isLoading, setIsLoading] = useState(true);
-  const [count, setCount] = useState(0);
-
-  const fetchCount = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      const { data } = await PHXClientQueryV3({
-        query: CountPlayersDocument,
-      });
-      const total = data?.robot_motion_players_aggregate?.aggregate?.count ?? 0;
-      setCount(total);
-    } catch (error) {
-      console.error("Failed to fetch player count:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchCount();
-  }, [fetchCount]);
-
-  return { count, isLoading, refetch: fetchCount };
-};
 
 export function PlayerTable() {
   const router = useRouter();
