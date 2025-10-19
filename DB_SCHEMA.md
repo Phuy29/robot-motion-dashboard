@@ -8,16 +8,19 @@ This document outlines the database schema for the Robot Motion application. The
 
 Stores player information and their points.
 
-| Column           | Type         | Description                               |
-| ---------------- | ------------ | ----------------------------------------- |
-| id               | UUID (PK)    | Unique identifier                         |
-| user_id          | INTEGER (FK) | Reference to users table in public schema |
-| level            | INTEGER      | Player's current level                    |
-| available_points | INTEGER      | Points available for use                  |
-| total_points     | INTEGER      | Total points earned                       |
-| created_at       | TIMESTAMP    | Record creation timestamp                 |
-| updated_at       | TIMESTAMP    | Record last update timestamp              |
-| deleted_at       | TIMESTAMP    | Soft delete timestamp                     |
+| Column               | Type         | Description                                                |
+| -------------------- | ------------ | ---------------------------------------------------------- |
+| id                   | UUID (PK)    | Unique identifier                                          |
+| user_id              | INTEGER (FK) | Reference to users table in public schema                  |
+| level                | INTEGER      | Player's current level                                     |
+| available_points     | INTEGER      | Points available for use                                   |
+| pending_points       | INTEGER      | Points pending approval, added to available_points monthly |
+| current_streak       | INTEGER      | Current consecutive days with approved submissions         |
+| last_submission_date | DATE         | Last date with an approved submission                      |
+| total_points         | INTEGER      | Total points earned                                        |
+| created_at           | TIMESTAMP    | Record creation timestamp                                  |
+| updated_at           | TIMESTAMP    | Record last update timestamp                               |
+| deleted_at           | TIMESTAMP    | Soft delete timestamp                                      |
 
 ### 2. missions
 
@@ -144,6 +147,36 @@ Tracks reward claims by players.
 | updated_at   | TIMESTAMP | Record last update timestamp      |
 | deleted_at   | TIMESTAMP | Soft delete timestamp             |
 
+### 9. player_monthly_activity
+
+Tracks player activity days to support efficient monthly analytics.
+
+| Column        | Type      | Description                      |
+| ------------- | --------- | -------------------------------- |
+| id            | UUID (PK) | Unique identifier                |
+| player_id     | UUID (FK) | Reference to `players` table     |
+| activity_date | DATE      | Date with an approved submission |
+| created_at    | TIMESTAMP | Record creation timestamp        |
+| updated_at    | TIMESTAMP | Record last update timestamp     |
+
+Unique constraints:
+
+- (`player_id`, `activity_date`)
+
+### 10. level_definitions
+
+Stores configurable level metadata for players.
+
+| Column               | Type          | Description                              |
+| -------------------- | ------------- | ---------------------------------------- |
+| level                | INTEGER (PK)  | Unique level identifier                  |
+| name                 | STRING        | Level name                               |
+| bonus_percentage     | DECIMAL(5, 2) | Bonus percentage applied at this level   |
+| min_days_to_level_up | INTEGER       | Minimum active days required to level up |
+| created_at           | TIMESTAMP     | Record creation timestamp                |
+| updated_at           | TIMESTAMP     | Record last update timestamp             |
+| deleted_at           | TIMESTAMP     | Soft delete timestamp                    |
+
 ## Schema Relationships
 
 - `players` has many `mission_submissions` (one-to-many)
@@ -154,4 +187,5 @@ Tracks reward claims by players.
 - `mission_submissions` has many `ai_evaluations` (one-to-many)
 - `reward_catalog` has many `reward_claim` (one-to-many)
 - `players` has many `reward_claim` (one-to-many)
+- `players` has many `player_monthly_activity` (one-to-many)
 - `players` references `users` in public schema (many-to-one)
