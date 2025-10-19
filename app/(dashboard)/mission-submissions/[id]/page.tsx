@@ -64,7 +64,12 @@ const statusBadge = (status: MissionSubmissionDetail["status"]) => {
 
 const safeParseJson = (value: unknown) => {
   if (typeof value === "string") {
-    return JSON.parse(value);
+    try {
+      return JSON.parse(value);
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (error) {
+      return null;
+    }
   }
 
   if (value && typeof value === "object") {
