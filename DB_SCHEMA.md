@@ -119,17 +119,19 @@ Stores AI evaluation results for mission submissions.
 
 Stores available rewards that players can redeem with their points.
 
-| Column      | Type      | Description                     |
-| ----------- | --------- | ------------------------------- |
-| id          | UUID (PK) | Unique identifier               |
-| name        | STRING    | Reward name                     |
-| description | TEXT      | Reward description              |
-| cost_points | INTEGER   | Points required to claim        |
-| stock       | INTEGER   | Available quantity              |
-| is_active   | BOOLEAN   | Whether the reward is available |
-| created_at  | TIMESTAMP | Record creation timestamp       |
-| updated_at  | TIMESTAMP | Record last update timestamp    |
-| deleted_at  | TIMESTAMP | Soft delete timestamp           |
+| Column      | Type      | Description                                                |
+| ----------- | --------- | ---------------------------------------------------------- |
+| id          | UUID (PK) | Unique identifier                                          |
+| name        | STRING    | Reward name                                                |
+| description | TEXT      | Reward description                                         |
+| cost_points | INTEGER   | Points required to claim                                   |
+| stock       | INTEGER   | Available quantity remaining                               |
+| total_stock | INTEGER   | Total quantity allocated                                   |
+| type        | STRING    | Reward type (subscription, gift card, raffle_entry, token) |
+| is_active   | BOOLEAN   | Whether the reward is available                            |
+| created_at  | TIMESTAMP | Record creation timestamp                                  |
+| updated_at  | TIMESTAMP | Record last update timestamp                               |
+| deleted_at  | TIMESTAMP | Soft delete timestamp                                      |
 
 ### 8. reward_claim
 
