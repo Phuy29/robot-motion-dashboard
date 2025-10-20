@@ -89,6 +89,8 @@ export const buildListPlayersQuery = ({
             email
           }
           level
+          current_streak
+          pending_points
           available_points
           total_points
           created_at
@@ -135,6 +137,8 @@ export const buildSearchPlayersQuery = ({
             email
           }
           level
+          current_streak
+          pending_points
           available_points
           total_points
           created_at

@@ -11,20 +11,22 @@ import { useMemo, useState } from "react";
 const fieldSort = "created_at";
 const sortDirection = "desc";
 const thHeader = [
-  "User ID",
   "Name",
   "Email",
   "Level",
+  "Current Streak",
+  "Pending Points",
   "Available Points",
   "Total Points",
   "Created At",
 ];
 const thBody = [
   "id",
-  "user_id",
   "user.full_name",
   "user.email",
   "level",
+  "current_streak",
+  "pending_points",
   "available_points",
   "total_points",
   "created_at",
@@ -56,10 +58,15 @@ export function PlayerTable() {
   );
 
   const thBodyComponent = {
-    user_id: (value: number) => <span className="font-medium">#{value}</span>,
     full_name: (value: string) => <span className="font-medium">{value}</span>,
     email: (value: string) => <span className="font-medium">{value}</span>,
     level: (value: number) => <span className="font-medium">Lv. {value}</span>,
+    current_streak: (value: number) => (
+      <span className="font-medium">{value}</span>
+    ),
+    pending_points: (value: number) => (
+      <span className="font-medium">{value} pts</span>
+    ),
     available_points: (value: number) => (
       <span className="font-medium">{value} pts</span>
     ),
