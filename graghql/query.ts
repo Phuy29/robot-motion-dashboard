@@ -258,6 +258,7 @@ export const buildListRewardsQuery = ({
           description
           cost_points
           stock
+          type
           is_active
           created_at
           updated_at
@@ -315,6 +316,7 @@ export const buildSearchRewardsQuery = ({
           description
           cost_points
           stock
+          type
           is_active
           created_at
           updated_at

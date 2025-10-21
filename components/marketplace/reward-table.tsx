@@ -29,21 +29,21 @@ const sortDirection = "desc";
 const thHeader = [
   "Name",
   "Description",
+  "Type",
   "Cost",
   "Stock",
   "Status",
   "Created at",
-  "Updated at",
 ];
 const thBody = [
   "id",
   "name",
   "description",
+  "type",
   "cost_points",
   "stock",
   "is_active",
   "created_at",
-  "updated_at",
 ];
 
 const useRewardCounts = () => {
@@ -118,8 +118,24 @@ export function RewardTable() {
       <p className="w-full font-medium text-gray-900">{value}</p>
     ),
     description: (value: string) => (
-      <span className="text-gray-700 line-clamp-2">{value}</span>
+      <span className="text-gray-700 line-clamp-2 max-w-40 truncate">
+        {value}
+      </span>
     ),
+    type: (value: string) => {
+      switch (value) {
+        case "subscription":
+          return "Subscription";
+        case "token":
+          return "Token";
+        case "gift_card":
+          return "Gift card";
+        case "raffle_entry":
+          return "Raffle entry";
+        default:
+          return null;
+      }
+    },
     cost_points: (value: number) => (
       <span className="font-medium">{value} points</span>
     ),
@@ -136,11 +152,6 @@ export function RewardTable() {
     },
     created_at: (value: string) => (
       <span className="text-gray-500">{new Date(value).toLocaleString()}</span>
-    ),
-    updated_at: (value: string | null) => (
-      <span className="text-gray-500">
-        {value ? new Date(value).toLocaleString() : "-"}
-      </span>
     ),
   };
 
