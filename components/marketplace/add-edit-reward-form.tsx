@@ -24,6 +24,7 @@ import { DeleteRewardModal } from "@/components/marketplace/delete-reward-modal"
 interface RewardFormData {
   name: string;
   description: string;
+  type: string;
   cost_points: string;
   stock: string;
   is_active: "true" | "false";
@@ -53,8 +54,9 @@ export default function AddEditRewardForm({
       name: reward?.name || "",
       description: reward?.description || "",
       cost_points: reward?.cost_points?.toString() || "",
+      type: reward?.type || "subscription",
       stock: reward?.stock?.toString() || "",
-      is_active: reward?.is_active ? "true" : "false",
+      is_active: reward ? (reward.is_active ? "true" : "false") : "true",
     },
   });
 
@@ -75,7 +77,9 @@ export default function AddEditRewardForm({
               name: formData.name,
               description: formData.description,
               cost_points: Number(formData.cost_points),
+              type: formData.type,
               stock: Number(formData.stock),
+              total_stock: Number(formData.stock),
               is_active: formData.is_active === "true",
             },
           },
@@ -89,7 +93,9 @@ export default function AddEditRewardForm({
               name: formData.name,
               description: formData.description,
               cost_points: Number(formData.cost_points),
+              type: formData.type,
               stock: Number(formData.stock),
+              total_stock: Number(formData.stock),
               is_active: formData.is_active === "true",
             },
           },
@@ -145,6 +151,35 @@ export default function AddEditRewardForm({
                   register={register("description")}
                 />
 
+                <PHXSelect
+                  label="Type"
+                  defaultValue={"subscription"}
+                  register={register("type", { required: true })}
+                >
+                  {[
+                    {
+                      value: "subscription",
+                      label: "Subscription",
+                    },
+                    {
+                      value: "gift_card",
+                      label: "Gift Card",
+                    },
+                    {
+                      value: "raffle_entry",
+                      label: "Raffle Entry",
+                    },
+                    {
+                      value: "token",
+                      label: "Token",
+                    },
+                  ].map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </PHXSelect>
+
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <PHXInput
                     label="Cost points"
@@ -179,7 +214,9 @@ export default function AddEditRewardForm({
               <div className="grid gap-2">
                 <PHXSelect
                   label="Active status"
-                  defaultValue={reward?.is_active ? "true" : "false"}
+                  defaultValue={
+                    reward ? (reward.is_active ? "true" : "false") : "true"
+                  }
                   register={register("is_active", { required: true })}
                 >
                   <option value="true">Active</option>
