@@ -81,6 +81,7 @@ export function PlayerTable() {
   return (
     <div className="space-y-4">
       <PHXTableV3
+        clickRow={false}
         editActionLink="/players/"
         router={router}
         list={listQuery}
