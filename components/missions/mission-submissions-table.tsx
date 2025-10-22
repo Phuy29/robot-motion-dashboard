@@ -259,11 +259,6 @@ export function MissionSubmissionsTable() {
             key: "all",
           },
           {
-            name: "Submitted",
-            count: missionSubmissionCounts.submitted,
-            key: "submitted",
-          },
-          {
             name: "Processing",
             count: missionSubmissionCounts.processing,
             key: "processing",

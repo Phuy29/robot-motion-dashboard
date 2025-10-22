@@ -69,7 +69,7 @@ const useMissionCounts = () => {
   return { missionCounts, isLoading, refetch: fetchCounts };
 };
 
-const fieldSort = "id";
+const fieldSort = "created_at";
 const sortDirection = "desc";
 const thHeader = [
   "Tilte",
