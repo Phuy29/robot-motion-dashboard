@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import {
   PHXBadge,
   PHXCard,
+  PHXCardDetail,
   PHXClientQueryV3,
   PHXHeaderBar,
   PHXSkeleton,
@@ -86,6 +87,25 @@ const toStringArray = (value: unknown) => {
   return value.filter((item): item is string => typeof item === "string");
 };
 
+const InfoIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 16v-4" />
+    <path d="M12 8h.01" />
+  </svg>
+);
+
 const renderEvaluationResult = (value: unknown): ReactNode => {
   const fallback = (
     <pre className="mt-2 overflow-auto rounded bg-gray-900 p-3 text-sm text-gray-100">
@@ -127,13 +147,6 @@ const renderEvaluationResult = (value: unknown): ReactNode => {
 
   if (detail && typeof detail === "object") {
     const detailRecord = detail as Record<string, unknown>;
-    const verdict =
-      typeof detailRecord.verdict === "string" ? detailRecord.verdict : "-";
-    const confidence =
-      typeof detailRecord.confidence === "string"
-        ? detailRecord.confidence
-        : "-";
-    const note = typeof detailRecord.note === "string" ? detailRecord.note : "";
     const passed =
       typeof detailRecord.passed === "boolean"
         ? detailRecord.passed
@@ -145,82 +158,58 @@ const renderEvaluationResult = (value: unknown): ReactNode => {
 
     return (
       <div className="space-y-4">
-        <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-          <div className="grid gap-4 md:grid-cols-3">
-            <div>
-              <p className="text-xs font-semibold uppercase text-gray-500">
-                Verdict
-              </p>
-              <p className="mt-1 text-base font-medium text-gray-900">
-                {verdict}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase text-gray-500">
-                Confidence
-              </p>
-              <p className="mt-1 text-base font-medium text-gray-900">
-                {confidence}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase text-gray-500">
-                Score
-              </p>
-              <p className="mt-1 text-base font-medium text-gray-900">
+        <div className="space-y-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+          {/* Result Section */}
+          <div>
+            <h3 className="text-base font-semibold text-gray-900">Result</h3>
+            <div className="mt-1 space-y-1 text-xs text-gray-600">
+              <p>
+                <span className="font-medium">Score:</span>{" "}
                 {score !== undefined ? `${score}/100` : "-"}
               </p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase text-gray-500">
-                Passed
-              </p>
-              <p className="mt-1 text-base font-medium text-gray-900">
+              <p>
+                <span className="font-medium">Passed:</span>{" "}
                 {passed !== undefined ? (passed ? "Yes" : "No") : "-"}
               </p>
             </div>
           </div>
 
-          {note && (
-            <div className="mt-4">
-              <p className="text-xs font-semibold uppercase text-gray-500">
-                Note
-              </p>
-              <p className="mt-1 whitespace-pre-wrap text-sm text-gray-700">
-                {note}
-              </p>
-            </div>
-          )}
-
           {reasons.length > 0 && (
-            <div className="mt-4">
-              <p className="text-xs font-semibold uppercase text-gray-500">
-                Reasons
-              </p>
-              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-gray-700">
-                {reasons.map((reason, index) => (
-                  <li key={`${reason}-${index}`}>{reason}</li>
-                ))}
-              </ul>
-            </div>
+            <>
+              <hr className="my-4 border-gray-200" />
+              <div>
+                <h3 className="text-base font-semibold text-gray-900">
+                  Reasons
+                </h3>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-gray-600">
+                  {reasons.map((reason, index) => (
+                    <li key={`${reason}-${index}`}>{reason}</li>
+                  ))}
+                </ul>
+              </div>
+            </>
           )}
 
           {keywords.length > 0 && (
-            <div className="mt-4">
-              <p className="text-xs font-semibold uppercase text-gray-500">
-                Keywords
-              </p>
-              <div className="mt-1 flex flex-wrap gap-2">
-                {keywords.map((keyword) => (
-                  <span
-                    key={keyword}
-                    className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700"
-                  >
-                    {keyword}
-                  </span>
-                ))}
+            <>
+              <hr className="my-4 border-gray-200" />
+              <div>
+                <h3 className="text-base font-semibold text-gray-900">
+                  Keywords
+                </h3>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {keywords.map((keyword) => (
+                    <span
+                      key={keyword}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700"
+                    >
+                      <InfoIcon className="h-3.5 w-3.5 text-gray-500" />
+                      {keyword}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
+            </>
           )}
         </div>
 
@@ -306,152 +295,126 @@ export default function Page() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="col-span-2">
               <div className="space-y-4">
-                <PHXCard primaryHeader title="Submission Overview">
-                  <div className="space-y-4 p-6">
-                    <div className="grid gap-4 md:grid-cols-2">
-                      <div>
-                        <p className="text-sm text-gray-500">Status</p>
-                        <div className="mt-1">
-                          {statusBadge(submission.status)}
-                        </div>
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Points Awarded</p>
-                        <p className="mt-1 text-lg font-semibold text-gray-900">
-                          {submission.points_awarded ?? 0}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Created At</p>
-                        <p className="mt-1 text-gray-700">
-                          {formatDate(submission.created_at)}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Processed At</p>
-                        <p className="mt-1 text-gray-700">
-                          {formatDate(submission.processed_at)}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Submitted By</p>
-                        <p className="mt-1 text-gray-700">
-                          {submission.user?.full_name ??
-                            `User ${submission.user_id}`}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Media</p>
-                        {submission.media_url ? (
-                          <a
-                            href={submission.media_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-1 inline-flex text-blue-600 underline"
-                          >
-                            View media
-                          </a>
-                        ) : (
-                          <p className="mt-1 text-gray-700">-</p>
-                        )}
-                      </div>
-                    </div>
-                    {submission.note && (
-                      <div>
-                        <p className="text-sm text-gray-500">Note</p>
-                        <p className="mt-1 whitespace-pre-wrap text-gray-700">
-                          {submission.note}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </PHXCard>
+                <PHXCardDetail
+                  data={[
+                    {
+                      content: statusBadge(submission.status),
+                      title: "Status",
+                    },
+                    {
+                      content: submission.points_awarded ?? 0,
+                      title: "Points Awarded",
+                    },
+                    {
+                      content: formatDate(submission.processed_at),
+                      title: "Processed At",
+                    },
+                    {
+                      content:
+                        submission.user?.full_name ??
+                        `User ${submission.user_id}`,
+                      title: "Submitted By",
+                    },
+                    {
+                      content: submission.media_url ? (
+                        <a
+                          href={submission.media_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-flex text-blue-600 underline"
+                        >
+                          View
+                        </a>
+                      ) : (
+                        <p className="mt-1 text-gray-700">-</p>
+                      ),
+                      title: "Media",
+                    },
+                  ]}
+                  gridColspan={3}
+                  itemBottom={{
+                    content: submission.note,
+                    title: "Note",
+                  }}
+                  titleHeader={{
+                    content: "Submission Overview",
+                  }}
+                />
 
-                <PHXCard primaryHeader title="AI Verification">
-                  <div className="space-y-4 p-6">
-                    {aiEvaluations.length === 0 ? (
-                      <p className="text-gray-700">
-                        No AI evaluations recorded.
-                      </p>
-                    ) : (
-                      <div className="space-y-6">
-                        {aiEvaluations.map((evaluation) => (
-                          <div key={evaluation.id}>
-                            <div className="grid gap-4 md:grid-cols-2">
-                              <div>
-                                <p className="text-sm text-gray-500">
-                                  Provider
-                                </p>
-                                <p className="mt-1 text-gray-700">
-                                  {evaluation.provider}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="text-sm text-gray-500">Verdict</p>
-                                <p className="mt-1 text-gray-700">
-                                  {evaluation.verdict}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="text-sm text-gray-500">
-                                  Confidence
-                                </p>
-                                <p className="mt-1 text-gray-700">
-                                  {evaluation.confidence}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="text-sm text-gray-500">
-                                  Started At
-                                </p>
-                                <p className="mt-1 text-gray-700">
-                                  {formatDate(evaluation.started_at)}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="text-sm text-gray-500">
-                                  Finished At
-                                </p>
-                                <p className="mt-1 text-gray-700">
-                                  {formatDate(evaluation.finished_at)}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="mt-4 space-y-2">
-                              <p className="text-sm text-gray-500">Result</p>
-                              {renderEvaluationResult(evaluation.result_json)}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </PHXCard>
+                {aiEvaluations.map((evaluation) => (
+                  <PHXCardDetail
+                    key={evaluation.id}
+                    data={[
+                      {
+                        content: evaluation.provider.toLocaleUpperCase(),
+                        title: "Provider",
+                      },
+                      {
+                        content: evaluation.verdict,
+                        title: "Verdict",
+                      },
+                      {
+                        content: evaluation.confidence,
+                        title: "Confidence",
+                      },
+                      {
+                        content: formatDate(evaluation.started_at),
+                        title: "Started At",
+                      },
+                      {
+                        content: formatDate(evaluation.finished_at),
+                        title: "Finished At",
+                      },
+                    ]}
+                    gridColspan={3}
+                    titleHeader={{
+                      content: "AI Verification",
+                    }}
+                  >
+                    <div className="px-4 pb-6">
+                      {renderEvaluationResult(evaluation.result_json)}
+                    </div>
+                  </PHXCardDetail>
+                ))}
               </div>
             </div>
 
-            <PHXCard primaryHeader title="Mission Information">
-              <div className="space-y-4 p-6">
-                <div>
-                  <p className="text-sm text-gray-500">Title</p>
-                  <p className="mt-1 text-lg font-semibold text-gray-900">
-                    {submission.mission?.title ?? "-"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Description</p>
-                  <p className="mt-1 whitespace-pre-wrap text-gray-700">
-                    {submission.mission?.description ?? "-"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Reward Points</p>
-                  <p className="mt-1 text-gray-700">
-                    {submission.mission?.reward_points ?? 0}
-                  </p>
-                </div>
-              </div>
-            </PHXCard>
+            <PHXCard
+              primaryHeader
+              title="Mission Information"
+              headerAction={{
+                content: "View",
+                onClick: () => {
+                  router.push(`/missions/${submission.mission_id}`);
+                },
+              }}
+              subSection={[
+                {
+                  title: "Title",
+                  component: (
+                    <p className="text-xs font-normal">
+                      {submission.mission?.title ?? "-"}
+                    </p>
+                  ),
+                },
+                {
+                  title: "Description",
+                  component: (
+                    <p className="text-xs font-normal">
+                      {submission.mission?.description ?? "-"}
+                    </p>
+                  ),
+                },
+                {
+                  title: "Reward Points",
+                  component: (
+                    <p className="text-xs font-normal">
+                      {submission.mission?.reward_points ?? 0}
+                    </p>
+                  ),
+                },
+              ]}
+            />
           </div>
         </div>
       ) : (
