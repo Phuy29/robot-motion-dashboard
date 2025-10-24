@@ -317,6 +317,7 @@ export default function AddEditMissionForm({
                   })}
                   errorType="required-field"
                   error={!!errors.reset_time}
+                  helpText="Changing this recalculates the mission's active period. Users may be able to complete this mission again on the same day"
                 />
               </div>
             </PHXCard>
