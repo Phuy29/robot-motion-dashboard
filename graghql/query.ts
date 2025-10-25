@@ -634,11 +634,26 @@ export const GetMissionByIdDocument = `
       reset_time
       start_date
       end_date
+      mission_countries {
+        country_code
+      }
       mission_submissions_aggregate(where: {deleted_at: {_is_null: true}}) {
         aggregate {
           count
         }
       }
+    }
+  }
+`;
+
+export const GetCountriesDocument = `
+  query GetCountries {
+    robot_motion_countries(
+      where: {is_active: {_eq: true}}
+      order_by: {name: asc}
+    ) {
+      code
+      name
     }
   }
 `;

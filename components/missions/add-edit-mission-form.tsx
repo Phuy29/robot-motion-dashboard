@@ -6,18 +6,23 @@ import { useRouter } from "next/navigation";
 import {
   PHXCard,
   PHXClientMutationV3,
+  PHXClientQueryV3,
   PHXFormWrap,
   PHXInput,
   PHXSelect,
   PHXTextarea,
+  PHXCombobox,
 } from "phx-react";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
+  DeleteMissionCountriesDocument,
+  InsertMissionCountriesDocument,
   InsertMissionDocument,
   UpdateMissionDocument,
 } from "@/graghql/mutations";
 import { DeleteMissionModal } from "@/components/missions/delete-mission-modal";
+import { GetCountriesDocument } from "@/graghql/query";
 
 interface MissionFormData {
   title: string;
@@ -32,21 +37,32 @@ interface MissionFormData {
   priority: string;
   reward_points: string;
   reset_time: string;
+  country_codes: string[];
 }
 
 export default function AddEditMissionForm({
   mission,
 }: {
-  mission?: MissionFormData & { id: string };
+  mission?: MissionFormData & { id: string } & {
+    mission_countries: { country_code: string }[];
+  };
 }) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [countries, setCountries] = useState<{ code: string; name: string }[]>(
+    []
+  );
+  const defaultCountryCodes = useMemo(() => {
+    if (!mission) return [];
+    return mission.mission_countries.map((country) => country.country_code);
+  }, [mission]);
 
   const {
     formState: { errors },
     handleSubmit,
     register,
+    setValue,
   } = useForm<MissionFormData>({
     defaultValues: {
       title: mission?.title || "",
@@ -61,8 +77,30 @@ export default function AddEditMissionForm({
       priority: mission?.priority.toString() || "",
       reward_points: mission?.reward_points.toString() || "",
       reset_time: mission?.reset_time || "00:00",
+      country_codes: defaultCountryCodes,
     },
   });
+
+  useEffect(() => {
+    const fetchCountries = async () => {
+      try {
+        const res = await PHXClientQueryV3({
+          query: GetCountriesDocument,
+        });
+        setCountries(res.data.robot_motion_countries || []);
+      } catch (error) {
+        console.log("Failed to load countries", error);
+      }
+    };
+
+    fetchCountries();
+  }, []);
+
+  useEffect(() => {
+    if (!mission) {
+      setValue("country_codes", []);
+    }
+  }, [mission, setValue]);
 
   const onSubmit = async (formData: MissionFormData) => {
     try {
@@ -88,9 +126,28 @@ export default function AddEditMissionForm({
             },
           },
         });
+
+        await PHXClientMutationV3({
+          query: DeleteMissionCountriesDocument,
+          variables: {
+            mission_id: mission.id,
+          },
+        });
+
+        if (formData.country_codes.length > 0) {
+          await PHXClientMutationV3({
+            query: InsertMissionCountriesDocument,
+            variables: {
+              objects: formData.country_codes.map((code) => ({
+                mission_id: mission.id,
+                country_code: code,
+              })),
+            },
+          });
+        }
         triggerCustomMess({ message: "Update Mission successfully" });
       } else {
-        await PHXClientMutationV3({
+        const insertResult = await PHXClientMutationV3({
           query: InsertMissionDocument,
           variables: {
             object: {
@@ -109,6 +166,21 @@ export default function AddEditMissionForm({
             },
           },
         });
+
+        const missionId =
+          insertResult?.data?.insert_robot_motion_missions_one?.id;
+
+        if (missionId && formData.country_codes.length > 0) {
+          await PHXClientMutationV3({
+            query: InsertMissionCountriesDocument,
+            variables: {
+              objects: formData.country_codes.map((code) => ({
+                mission_id: missionId,
+                country_code: code,
+              })),
+            },
+          });
+        }
         triggerCustomMess({ message: "Add Mission successfully" });
       }
 
@@ -120,6 +192,8 @@ export default function AddEditMissionForm({
       setIsLoading(false);
     }
   };
+
+  console.log(defaultCountryCodes);
 
   return (
     <>
@@ -146,7 +220,7 @@ export default function AddEditMissionForm({
         }}
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="col-span-1 md:col-span-2">
+          <div className="col-span-1 md:col-span-2 space-y-4">
             <PHXCard primaryHeader title="General Information">
               <div className="space-y-3">
                 <PHXInput
@@ -254,6 +328,39 @@ export default function AddEditMissionForm({
                     error={!!errors.priority}
                   />
                 </div>
+              </div>
+            </PHXCard>
+
+            <PHXCard primaryHeader title="Availability">
+              <div className="space-y-3">
+                <PHXCombobox
+                  defaultValue={defaultCountryCodes.map((code, index) => ({
+                    id: index,
+                    name: `${code} - ${
+                      countries.find((c) => c.code === code)?.name
+                    }`,
+                  }))}
+                  label="Select countries"
+                  placeholder="Search countries"
+                  onChange={(values: { id: number; name: string }[]) => {
+                    setValue(
+                      "country_codes",
+                      values.map((v) => v.name.split(" - ")[0]),
+                      {
+                        shouldDirty: true,
+                      }
+                    );
+                  }}
+                  listOptions={countries.map((country, index) => ({
+                    id: index,
+                    name: `${country.code} - ${country.name}`,
+                  }))}
+                />
+                {errors.country_codes?.type === "required" && (
+                  <p className="text-sm text-error-600">
+                    Please select at least one country.
+                  </p>
+                )}
               </div>
             </PHXCard>
           </div>
