@@ -12,6 +12,7 @@ Stores player information and their points.
 | -------------------- | ------------ | ---------------------------------------------------------- |
 | id                   | UUID (PK)    | Unique identifier                                          |
 | user_id              | INTEGER (FK) | Reference to users table in public schema                  |
+| country_code         | CHAR(2) (FK) | Reference to `countries` table                             |
 | level                | INTEGER      | Player's current level                                     |
 | available_points     | INTEGER      | Points available for use                                   |
 | pending_points       | INTEGER      | Points pending approval, added to available_points monthly |
@@ -71,6 +72,7 @@ Tracks player submissions for missions.
 | period_id      | UUID (FK)    | Reference to mission_periods table                            |
 | player_id      | UUID (FK)    | Reference to players table                                    |
 | user_id        | INTEGER (FK) | Reference to users table in public schema                     |
+| country_code   | CHAR(2) (FK) | Snapshot of user's country at submission time                 |
 | media_url      | STRING       | URL to submitted media                                        |
 | status         | STRING       | Submission status (submitted, processing, approved, rejected) |
 | points_awarded | INTEGER      | Points awarded for this submission                            |
@@ -179,6 +181,40 @@ Stores configurable level metadata for players.
 | updated_at           | TIMESTAMP     | Record last update timestamp             |
 | deleted_at           | TIMESTAMP     | Soft delete timestamp                    |
 
+### 11. countries
+
+Stores supported countries for the platform.
+
+| Column     | Type       | Description                                 |
+| ---------- | ---------- | ------------------------------------------- |
+| code       | CHAR(2) PK | ISO 3166-1 alpha-2 country code              |
+| name       | STRING     | Country name                                 |
+| is_active  | BOOLEAN    | Whether the country is enabled               |
+| created_at | TIMESTAMP  | Record creation timestamp                    |
+| updated_at | TIMESTAMP  | Record last update timestamp                 |
+
+### 12. mission_countries
+
+Junction table mapping missions to supported countries.
+
+| Column       | Type        | Description                           |
+| ------------ | ----------- | ------------------------------------- |
+| mission_id   | UUID (PK,FK)| Reference to `missions` table         |
+| country_code | CHAR(2) PK  | Reference to `countries` table        |
+| created_at   | TIMESTAMP   | Record creation timestamp             |
+| updated_at   | TIMESTAMP   | Record last update timestamp          |
+
+### 13. reward_countries
+
+Junction table mapping rewards to supported countries.
+
+| Column       | Type        | Description                           |
+| ------------ | ----------- | ------------------------------------- |
+| reward_id    | UUID (PK,FK)| Reference to `reward_catalog` table   |
+| country_code | CHAR(2) PK  | Reference to `countries` table        |
+| created_at   | TIMESTAMP   | Record creation timestamp             |
+| updated_at   | TIMESTAMP   | Record last update timestamp          |
+
 ## Schema Relationships
 
 - `players` has many `mission_submissions` (one-to-many)
@@ -191,3 +227,9 @@ Stores configurable level metadata for players.
 - `players` has many `reward_claim` (one-to-many)
 - `players` has many `player_monthly_activity` (one-to-many)
 - `players` references `users` in public schema (many-to-one)
+- `players` references `countries` (many-to-one)
+- `countries` has many `mission_countries` (one-to-many)
+- `missions` has many `mission_countries` (one-to-many)
+- `countries` has many `reward_countries` (one-to-many)
+- `reward_catalog` has many `reward_countries` (one-to-many)
+- `mission_submissions` references `countries` (many-to-one)
