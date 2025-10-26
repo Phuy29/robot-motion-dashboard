@@ -61,3 +61,19 @@ mutation UpdateReward($object: robot_motion_reward_catalog_set_input!, $id: uuid
   }
 }
 `;
+
+export const InsertRewardCountriesDocument = `
+mutation InsertRewardCountries($objects: [robot_motion_reward_countries_insert_input!]!) {
+  insert_robot_motion_reward_countries(objects: $objects) {
+    affected_rows
+  }
+}
+`;
+
+export const DeleteRewardCountriesDocument = `
+mutation DeleteRewardCountries($reward_id: uuid!) {
+  delete_robot_motion_reward_countries(where: { reward_id: { _eq: $reward_id } }) {
+    affected_rows
+  }
+}
+`;

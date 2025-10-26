@@ -185,35 +185,35 @@ Stores configurable level metadata for players.
 
 Stores supported countries for the platform.
 
-| Column     | Type       | Description                                 |
-| ---------- | ---------- | ------------------------------------------- |
-| code       | CHAR(2) PK | ISO 3166-1 alpha-2 country code              |
-| name       | STRING     | Country name                                 |
-| is_active  | BOOLEAN    | Whether the country is enabled               |
-| created_at | TIMESTAMP  | Record creation timestamp                    |
-| updated_at | TIMESTAMP  | Record last update timestamp                 |
+| Column     | Type       | Description                     |
+| ---------- | ---------- | ------------------------------- |
+| code       | CHAR(2) PK | ISO 3166-1 alpha-2 country code |
+| name       | STRING     | Country name                    |
+| is_active  | BOOLEAN    | Whether the country is enabled  |
+| created_at | TIMESTAMP  | Record creation timestamp       |
+| updated_at | TIMESTAMP  | Record last update timestamp    |
 
 ### 12. mission_countries
 
 Junction table mapping missions to supported countries.
 
-| Column       | Type        | Description                           |
-| ------------ | ----------- | ------------------------------------- |
-| mission_id   | UUID (PK,FK)| Reference to `missions` table         |
-| country_code | CHAR(2) PK  | Reference to `countries` table        |
-| created_at   | TIMESTAMP   | Record creation timestamp             |
-| updated_at   | TIMESTAMP   | Record last update timestamp          |
+| Column       | Type         | Description                    |
+| ------------ | ------------ | ------------------------------ |
+| mission_id   | UUID (PK,FK) | Reference to `missions` table  |
+| country_code | CHAR(2) PK   | Reference to `countries` table |
+| created_at   | TIMESTAMP    | Record creation timestamp      |
+| updated_at   | TIMESTAMP    | Record last update timestamp   |
 
 ### 13. reward_countries
 
 Junction table mapping rewards to supported countries.
 
-| Column       | Type        | Description                           |
-| ------------ | ----------- | ------------------------------------- |
-| reward_id    | UUID (PK,FK)| Reference to `reward_catalog` table   |
-| country_code | CHAR(2) PK  | Reference to `countries` table        |
-| created_at   | TIMESTAMP   | Record creation timestamp             |
-| updated_at   | TIMESTAMP   | Record last update timestamp          |
+| Column       | Type         | Description                         |
+| ------------ | ------------ | ----------------------------------- |
+| reward_id    | UUID (PK,FK) | Reference to `reward_catalog` table |
+| country_code | CHAR(2) PK   | Reference to `countries` table      |
+| created_at   | TIMESTAMP    | Record creation timestamp           |
+| updated_at   | TIMESTAMP    | Record last update timestamp        |
 
 ## Schema Relationships
 

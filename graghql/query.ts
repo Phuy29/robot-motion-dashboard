@@ -522,6 +522,9 @@ export const GetRewardByIdDocument = `
       is_active
       created_at
       updated_at
+      reward_countries {
+        country_code
+      }
     }
   }
 `;

@@ -7,19 +7,24 @@ import {
 import {
   PHXCard,
   PHXClientMutationV3,
+  PHXClientQueryV3,
+  PHXCombobox,
   PHXFormWrap,
   PHXInput,
   PHXSelect,
   PHXTextarea,
 } from "phx-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
+  DeleteRewardCountriesDocument,
+  InsertRewardCountriesDocument,
   InsertRewardDocument,
   UpdateRewardDocument,
 } from "@/graghql/mutations";
 import { DeleteRewardModal } from "@/components/marketplace/delete-reward-modal";
+import { GetCountriesDocument } from "@/graghql/query";
 
 interface RewardFormData {
   name: string;
@@ -28,11 +33,13 @@ interface RewardFormData {
   cost_points: string;
   stock: string;
   is_active: "true" | "false";
+  country_codes: string[];
 }
 
 interface RewardFormProps {
   reward?: RewardFormData & {
     id: string;
+    reward_countries?: { country_code: string }[];
   };
   onSubmitSuccess?: () => void;
 }
@@ -44,11 +51,19 @@ export default function AddEditRewardForm({
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [countries, setCountries] = useState<{ code: string; name: string }[]>(
+    []
+  );
+  const defaultCountryCodes = useMemo(() => {
+    if (!reward?.reward_countries) return [];
+    return reward.reward_countries.map((item) => item.country_code);
+  }, [reward]);
 
   const {
     formState: { errors },
     handleSubmit,
     register,
+    setValue,
   } = useForm<RewardFormData>({
     defaultValues: {
       name: reward?.name || "",
@@ -57,8 +72,36 @@ export default function AddEditRewardForm({
       type: reward?.type || "subscription",
       stock: reward?.stock?.toString() || "",
       is_active: reward ? (reward.is_active ? "true" : "false") : "true",
+      country_codes: defaultCountryCodes,
     },
   });
+
+  useEffect(() => {
+    register("country_codes");
+  }, [register]);
+
+  useEffect(() => {
+    const fetchCountries = async () => {
+      try {
+        const res = await PHXClientQueryV3({
+          query: GetCountriesDocument,
+        });
+        setCountries(res.data.robot_motion_countries || []);
+      } catch (error) {
+        console.log("Failed to load countries", error);
+      }
+    };
+
+    fetchCountries();
+  }, []);
+
+  useEffect(() => {
+    if (!reward) {
+      setValue("country_codes", []);
+    } else {
+      setValue("country_codes", defaultCountryCodes, { shouldDirty: false });
+    }
+  }, [defaultCountryCodes, reward, setValue]);
 
   const handleSuccessNavigation = () => {
     onSubmitSuccess?.();
@@ -84,9 +127,28 @@ export default function AddEditRewardForm({
             },
           },
         });
+
+        await PHXClientMutationV3({
+          query: DeleteRewardCountriesDocument,
+          variables: {
+            reward_id: reward.id,
+          },
+        });
+
+        if (formData.country_codes.length > 0) {
+          await PHXClientMutationV3({
+            query: InsertRewardCountriesDocument,
+            variables: {
+              objects: formData.country_codes.map((code) => ({
+                reward_id: reward.id,
+                country_code: code,
+              })),
+            },
+          });
+        }
         triggerCustomMess({ message: "Update Reward successfully" });
       } else {
-        await PHXClientMutationV3({
+        const insertResult = await PHXClientMutationV3({
           query: InsertRewardDocument,
           variables: {
             object: {
@@ -100,6 +162,20 @@ export default function AddEditRewardForm({
             },
           },
         });
+
+        const rewardId = insertResult?.data?.insert_robot_motion_reward_catalog_one?.id;
+
+        if (rewardId && formData.country_codes.length > 0) {
+          await PHXClientMutationV3({
+            query: InsertRewardCountriesDocument,
+            variables: {
+              objects: formData.country_codes.map((code) => ({
+                reward_id: rewardId,
+                country_code: code,
+              })),
+            },
+          });
+        }
         triggerCustomMess({ message: "Add Reward successfully" });
       }
       handleSuccessNavigation();
@@ -205,6 +281,37 @@ export default function AddEditRewardForm({
                     error={!!errors.stock}
                   />
                 </div>
+              </div>
+            </PHXCard>
+            <PHXCard primaryHeader title="Availability">
+              <div className="space-y-3">
+                <PHXCombobox
+                  label="Select countries"
+                  placeholder="Search countries"
+                  defaultValue={defaultCountryCodes.map((code, index) => ({
+                    id: index,
+                    name: `${code} - ${
+                      countries.find((country) => country.code === code)?.name ||
+                      ""
+                    }`,
+                  }))}
+                  onChange={(values: { id: number; name: string }[]) => {
+                    setValue(
+                      "country_codes",
+                      values.map((item) => item.name.split(" - ")[0]),
+                      { shouldDirty: true }
+                    );
+                  }}
+                  listOptions={countries.map((country, index) => ({
+                    id: index,
+                    name: `${country.code} - ${country.name}`,
+                  }))}
+                />
+                {errors.country_codes?.type === "required" && (
+                  <p className="text-sm text-error-600">
+                    Please select at least one country.
+                  </p>
+                )}
               </div>
             </PHXCard>
           </div>
