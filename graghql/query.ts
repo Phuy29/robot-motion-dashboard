@@ -519,7 +519,12 @@ export const GetRewardByIdDocument = `
       description
       cost_points
       stock
+      type
       is_active
+      claim_limit_per_player
+      start_date
+      end_date
+      image_url
       created_at
       updated_at
       reward_countries {

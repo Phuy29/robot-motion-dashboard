@@ -13,3 +13,5 @@ export enum GeminiVerdict {
   Pass = "PASS",
   Fail = "FAIL",
 }
+
+export const CDN_UPLOAD_LINK = "/robot-motion/api/cdn-upload";
