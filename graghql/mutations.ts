@@ -77,3 +77,19 @@ mutation DeleteRewardCountries($reward_id: uuid!) {
   }
 }
 `;
+
+export const InsertRewardStockCodeDocument = `
+mutation InsertRewardStockCode($object: robot_motion_reward_stock_codes_insert_input!) {
+  insert_robot_motion_reward_stock_codes_one(object: $object) {
+    id
+  }
+}
+`;
+
+export const UpdateRewardStockCodeDocument = `
+mutation UpdateRewardStockCode($id: uuid!, $object: robot_motion_reward_stock_codes_set_input!) {
+  update_robot_motion_reward_stock_codes_by_pk(pk_columns: { id: $id }, _set: $object) {
+    id
+  }
+}
+`;

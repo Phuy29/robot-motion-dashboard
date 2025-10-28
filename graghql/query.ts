@@ -6,6 +6,7 @@ interface SortParams {
   sortDirection: "asc" | "desc" | "asc_nulls_last" | "desc_nulls_last";
   status?: string;
   missionId?: string;
+  type?: string;
 }
 
 export const buildListMissionsQuery = ({
@@ -66,6 +67,384 @@ export const buildListMissionsQuery = ({
     `,
   };
 };
+
+export const buildListRewardStockCodesQuery = ({
+  pagination,
+  fieldSort,
+  sortDirection,
+  status,
+  type,
+}: SortParams) => {
+  const statusFilter = (() => {
+    if (status === "available") {
+      return "is_claimed: {_eq: false}";
+    }
+    if (status === "claimed") {
+      return "is_claimed: {_eq: true}";
+    }
+    return "";
+  })();
+
+  const typeFilter = type
+    ? `reward_catalog: {type: {_eq: "${type}"}}`
+    : "";
+
+  const whereClause = [
+    "deleted_at: {_is_null: true}",
+    statusFilter,
+    typeFilter,
+  ]
+    .filter(Boolean)
+    .join(",");
+
+  return {
+    keyResult: "robot_motion_reward_stock_codes",
+    query: `
+      query RewardStockCodes {
+        robot_motion_reward_stock_codes(
+          limit: 10,
+          offset: ${pagination * 10},
+          order_by: {${fieldSort}: ${sortDirection}},
+          where: {${whereClause}}
+        ) {
+          id
+          code_value
+          is_claimed
+          created_at
+          reward_catalog {
+            id
+            name
+            type
+          }
+          reward_claim {
+            id
+            user_id
+          }
+        }
+
+        robot_motion_reward_stock_codes_aggregate(
+          where: {${whereClause}}
+        ) {
+          aggregate {
+            count
+          }
+        }
+      }
+    `,
+  };
+};
+
+export const buildSearchRewardStockCodesQuery = ({
+  pagination,
+  fieldSort,
+  sortDirection,
+  status,
+  type,
+}: SortParams) => {
+  const statusFilter = (() => {
+    if (status === "available") {
+      return "is_claimed: {_eq: false}";
+    }
+    if (status === "claimed") {
+      return "is_claimed: {_eq: true}";
+    }
+    return "";
+  })();
+
+  const typeFilter = type
+    ? `reward_catalog: {type: {_eq: "${type}"}}`
+    : "";
+
+  const whereClause = [
+    "deleted_at: {_is_null: true}",
+    statusFilter,
+    typeFilter,
+  ]
+    .filter(Boolean)
+    .join(",");
+
+  return {
+    enable: true,
+    keyResult: "robot_motion_reward_stock_codes",
+    query: `
+      query SearchRewardStockCodes {
+        robot_motion_reward_stock_codes(
+          limit: 10,
+          offset: ${pagination * 10},
+          order_by: {${fieldSort}: ${sortDirection}},
+          where: {
+            _or: [
+              {code_value: {_ilike: "%@value%"}},
+              {reward_catalog: {name: {_ilike: "%@value%"}}}
+            ],
+            ${whereClause}
+          }
+        ) {
+          id
+          code_value
+          is_claimed
+          created_at
+          reward_catalog {
+            id
+            name
+            type
+          }
+          reward_claim {
+            id
+            user_id
+          }
+        }
+
+        robot_motion_reward_stock_codes_aggregate(
+          where: {
+            _or: [
+              {code_value: {_ilike: "%@value%"}},
+              {reward_catalog: {name: {_ilike: "%@value%"}}}
+            ],
+            ${whereClause}
+          }
+        ) {
+          aggregate {
+            count
+          }
+        }
+      }
+    `,
+  };
+};
+
+export const buildListRafflesQuery = ({
+  pagination,
+  fieldSort,
+  sortDirection,
+  status,
+}: SortParams) => {
+  const nowIso = new Date().toISOString();
+  const filters = [
+    'deleted_at: {_is_null: true}',
+    'type: {_eq: "raffle_entry"}',
+  ];
+
+  if (status === "active") {
+    filters.push(`_or: [{end_date: {_is_null: true}}, {end_date: {_gt: "${nowIso}"}}]`);
+  } else if (status === "ended") {
+    filters.push(`end_date: {_lte: "${nowIso}"}`);
+  }
+
+  const whereClause = filters.join(",\n            ");
+
+  return {
+    keyResult: "robot_motion_reward_catalog",
+    query: `
+      query Raffles {
+        robot_motion_reward_catalog(
+          limit: 10,
+          offset: ${pagination * 10},
+          order_by: {${fieldSort}: ${sortDirection}},
+          where: {
+            ${whereClause}
+          }
+        ) {
+          id
+          name
+          end_date
+          is_winner_drawn
+          reward_raffle_entries_aggregate(
+            where: {deleted_at: {_is_null: true}}
+          ) {
+            aggregate {
+              count
+            }
+          }
+          reward_raffle_entries(
+            where: {
+              deleted_at: {_is_null: true},
+              is_winner: {_eq: true}
+            },
+            limit: 1
+          ) {
+            id
+            player_id
+          }
+        }
+
+        robot_motion_reward_catalog_aggregate(
+          where: {
+            ${whereClause}
+          }
+        ) {
+          aggregate {
+            count
+          }
+        }
+      }
+    `,
+  };
+};
+
+export const buildSearchRafflesQuery = ({
+  pagination,
+  fieldSort,
+  sortDirection,
+  status,
+}: SortParams) => {
+  const nowIso = new Date().toISOString();
+
+  const statusFilter = (() => {
+    if (status === "active") {
+      return `_or: [{end_date: {_is_null: true}}, {end_date: {_gt: "${nowIso}"}}]`;
+    }
+
+    if (status === "ended") {
+      return `end_date: {_lte: "${nowIso}"}`;
+    }
+
+    return "";
+  })();
+
+  return {
+    enable: true,
+    keyResult: "robot_motion_reward_catalog",
+    query: `
+      query SearchRaffles {
+        robot_motion_reward_catalog(
+          limit: 10,
+          offset: ${pagination * 10},
+          order_by: {${fieldSort}: ${sortDirection}},
+          where: {
+            _or: [
+              {name: {_ilike: "%@value%"}},
+              {description: {_ilike: "%@value%"}}
+            ],
+            deleted_at: {_is_null: true},
+            type: {_eq: "raffle_entry"},
+            ${statusFilter}
+          }
+        ) {
+          id
+          name
+          end_date
+          is_winner_drawn
+          reward_raffle_entries_aggregate {
+            aggregate {
+              count
+            }
+          }
+          reward_raffle_entries(where: {is_winner: {_eq: true}}, limit: 1) {
+            id
+            player_id
+          }
+        }
+
+        robot_motion_reward_catalog_aggregate(
+          where: {
+            _or: [
+              {name: {_ilike: "%@value%"}},
+              {description: {_ilike: "%@value%"}}
+            ],
+            deleted_at: {_is_null: true},
+            type: {_eq: "raffle_entry"},
+            ${statusFilter}
+          }
+        ) {
+          aggregate {
+            count
+          }
+        }
+      }
+    `,
+  };
+};
+
+export const buildCountRafflesByStatusQuery = (currentTimestamp: string) => `
+  query CountRafflesByStatus {
+    active: robot_motion_reward_catalog_aggregate(
+      where: {
+        deleted_at: {_is_null: true},
+        type: {_eq: "raffle_entry"},
+        _or: [
+          {end_date: {_is_null: true}},
+          {end_date: {_gt: "${currentTimestamp}"}}
+        ]
+      }
+    ) {
+      aggregate {
+        count
+      }
+    }
+    ended: robot_motion_reward_catalog_aggregate(
+      where: {
+        deleted_at: {_is_null: true},
+        type: {_eq: "raffle_entry"},
+        end_date: {_lte: "${currentTimestamp}"}
+      }
+    ) {
+      aggregate {
+        count
+      }
+    }
+  }
+`;
+
+export const CountRewardStockCodesByStatusDocument = `
+  query CountRewardStockCodesByStatus {
+    total: robot_motion_reward_stock_codes_aggregate(where: {deleted_at: {_is_null: true}}) {
+      aggregate {
+        count
+      }
+    }
+    available: robot_motion_reward_stock_codes_aggregate(where: {deleted_at: {_is_null: true}, is_claimed: {_eq: false}}) {
+      aggregate {
+        count
+      }
+    }
+    claimed: robot_motion_reward_stock_codes_aggregate(where: {deleted_at: {_is_null: true}, is_claimed: {_eq: true}}) {
+      aggregate {
+        count
+      }
+    }
+  }
+`;
+
+export const GetRewardOptionsDocument = `
+  query GetRewardOptions {
+    robot_motion_reward_catalog(
+      where: {
+        deleted_at: {_is_null: true},
+        type: {_in: ["subscription", "gift_card"]}
+      },
+      order_by: {name: asc}
+    ) {
+      id
+      name
+      type
+      is_active
+    }
+  }
+`;
+
+export const GetRewardStockCodeByIdDocument = `
+  query GetRewardStockCodeById($id: uuid!) {
+    robot_motion_reward_stock_codes(where: {id: {_eq: $id}}) {
+      id
+      reward_id
+      code_value
+      is_claimed
+      claim_id
+      created_at
+      updated_at
+      reward_catalog {
+        id
+        name
+        type
+      }
+      reward_claim {
+        id
+        user_id
+      }
+    }
+  }
+`;
 
 export const buildListPlayersQuery = ({
   pagination,
