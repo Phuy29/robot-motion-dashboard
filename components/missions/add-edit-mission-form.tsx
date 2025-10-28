@@ -334,25 +334,25 @@ export default function AddEditMissionForm({
             <PHXCard primaryHeader title="Availability">
               <div className="space-y-3">
                 <PHXCombobox
-                  defaultValue={defaultCountryCodes.map((code, index) => ({
-                    id: index,
+                  defaultValue={defaultCountryCodes.map((code) => ({
+                    id: code,
                     name: `${code} - ${
                       countries.find((c) => c.code === code)?.name
                     }`,
                   }))}
                   label="Select countries"
                   placeholder="Search countries"
-                  onChange={(values: { id: number; name: string }[]) => {
+                  onChange={(values: { id: string; name: string }[]) => {
                     setValue(
                       "country_codes",
-                      values.map((v) => v.name.split(" - ")[0]),
+                      values.map((v) => v.id),
                       {
                         shouldDirty: true,
                       }
                     );
                   }}
-                  listOptions={countries.map((country, index) => ({
-                    id: index,
+                  listOptions={countries.map((country) => ({
+                    id: country.code,
                     name: `${country.code} - ${country.name}`,
                   }))}
                 />

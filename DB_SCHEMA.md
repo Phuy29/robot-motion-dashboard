@@ -139,7 +139,7 @@ Stores available rewards that players can redeem with their points.
 | updated_at             | TIMESTAMP | Record last update timestamp                               |
 | deleted_at             | TIMESTAMP | Soft delete timestamp                                      |
 
-### 8. reward_claim
+### 8. reward_claims
 
 Tracks reward claims by players.
 
@@ -147,10 +147,8 @@ Tracks reward claims by players.
 | ------------ | --------- | --------------------------------- |
 | id           | UUID (PK) | Unique identifier                 |
 | reward_id    | UUID (FK) | Reference to reward_catalog table |
-| player_id    | UUID (FK) | Reference to players table        |
-| status       | STRING    | Claim status                      |
-| claimed_at   | TIMESTAMP | When the reward was claimed       |
-| fulfilled_at | TIMESTAMP | When the reward was fulfilled     |
+| user_id      | UUID (FK) | Reference to users table          |
+| points_spent | INTEGER   | Points spent to claim             |
 | created_at   | TIMESTAMP | Record creation timestamp         |
 | updated_at   | TIMESTAMP | Record last update timestamp      |
 | deleted_at   | TIMESTAMP | Soft delete timestamp             |
