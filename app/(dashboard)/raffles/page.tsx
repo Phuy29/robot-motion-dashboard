@@ -21,7 +21,6 @@ const thHeader = [
   "End Date",
   "Total Entries",
   "Winner",
-  "Actions",
 ];
 
 const thBody = [
@@ -31,7 +30,6 @@ const thBody = [
   "end_date",
   "reward_raffle_entries_aggregate",
   "winner",
-  "actions",
 ];
 
 type Raffle = {
@@ -174,6 +172,7 @@ export default function Raffles() {
           />
 
           <PHXTableV3
+            editActionLink="/raffles/"
             router={router}
             list={listQuery}
             search={searchQuery}

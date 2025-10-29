@@ -7,6 +7,7 @@ interface SortParams {
   status?: string;
   missionId?: string;
   type?: string;
+  raffleId?: string;
 }
 
 export const buildListMissionsQuery = ({
@@ -68,6 +69,146 @@ export const buildListMissionsQuery = ({
   };
 };
 
+export const GetRaffleByIdDocument = `
+  query GetRaffleById($id: uuid!) {
+    robot_motion_reward_catalog(
+      where: {id: {_eq: $id}, deleted_at: {_is_null: true}}
+    ) {
+      id
+      name
+      description
+      end_date
+      is_winner_drawn
+      reward_raffle_entries_aggregate(where: {deleted_at: {_is_null: true}}) {
+        aggregate {
+          count
+        }
+      }
+      winner_entry:  reward_raffle_entries(
+        where: {
+          deleted_at: {_is_null: true},
+          is_winner: {_eq: true}
+        },
+        limit: 1,
+        order_by: [{updated_at: desc_nulls_last}, {created_at: desc}]
+      ) {
+        id
+        player_id
+        claim_id
+        created_at
+        updated_at
+      }
+    }
+  }
+`;
+
+export const buildListRaffleEntriesQuery = ({
+  pagination,
+  fieldSort,
+  sortDirection,
+  raffleId,
+}: SortParams) => {
+  const whereClause = [
+    "deleted_at: {_is_null: true}",
+    raffleId ? `reward_id: {_eq: "${raffleId}"}` : "",
+  ]
+    .filter(Boolean)
+    .join(",\n            ");
+
+  return {
+    keyResult: "robot_motion_reward_raffle_entries",
+    query: `
+      query RaffleEntries {
+        robot_motion_reward_raffle_entries(
+          limit: 10,
+          offset: ${pagination * 10},
+          order_by: {${fieldSort}: ${sortDirection}},
+          where: {
+            ${whereClause}
+          }
+        ) {
+          id
+          player {
+            user {
+              email
+              full_name
+            }
+          }
+          player_id
+          claim_id
+          created_at
+        }
+
+        robot_motion_reward_raffle_entries_aggregate(
+          where: {
+            ${whereClause}
+          }
+        ) {
+          aggregate {
+            count
+          }
+        }
+      }
+    `,
+  };
+};
+
+export const buildSearchRaffleEntriesQuery = ({
+  pagination,
+  fieldSort,
+  sortDirection,
+  raffleId,
+}: SortParams) => {
+  const baseFilters = [
+    "deleted_at: {_is_null: true}",
+    raffleId ? `reward_id: {_eq: "${raffleId}"}` : "",
+  ]
+    .filter(Boolean)
+    .join(",\n              ");
+
+  return {
+    enable: true,
+    keyResult: "robot_motion_reward_raffle_entries",
+    query: `
+      query SearchRaffleEntries {
+        robot_motion_reward_raffle_entries(
+          limit: 10,
+          offset: ${pagination * 10},
+          order_by: {${fieldSort}: ${sortDirection}},
+          where: {
+            _or: [
+              {id: {_ilike: "%@value%"}},
+              {player_id: {_ilike: "%@value%"}},
+              {claim_id: {_ilike: "%@value%"}}
+            ],
+            ${baseFilters}
+          }
+        ) {
+          id
+          player_id
+          claim_id
+          created_at
+        }
+
+        robot_motion_reward_raffle_entries_aggregate(
+          where: {
+            _or: [
+              {id: {_ilike: "%@value%"}},
+              {player_id: {_ilike: "%@value%"}},
+              {claim_id: {_ilike: "%@value%"}}
+            ],
+            ${baseFilters}
+          }
+        ) {
+          aggregate {
+            count
+          }
+        }
+      }
+    `,
+  };
+};
+
 export const buildListRewardStockCodesQuery = ({
   pagination,
   fieldSort,
@@ -85,15 +226,9 @@ export const buildListRewardStockCodesQuery = ({
     return "";
   })();
 
-  const typeFilter = type
-    ? `reward_catalog: {type: {_eq: "${type}"}}`
-    : "";
+  const typeFilter = type ? `reward_catalog: {type: {_eq: "${type}"}}` : "";
 
-  const whereClause = [
-    "deleted_at: {_is_null: true}",
-    statusFilter,
-    typeFilter,
-  ]
+  const whereClause = ["deleted_at: {_is_null: true}", statusFilter, typeFilter]
     .filter(Boolean)
     .join(",");
 
@@ -151,15 +286,9 @@ export const buildSearchRewardStockCodesQuery = ({
     return "";
   })();
 
-  const typeFilter = type
-    ? `reward_catalog: {type: {_eq: "${type}"}}`
-    : "";
+  const typeFilter = type ? `reward_catalog: {type: {_eq: "${type}"}}` : "";
 
-  const whereClause = [
-    "deleted_at: {_is_null: true}",
-    statusFilter,
-    typeFilter,
-  ]
+  const whereClause = ["deleted_at: {_is_null: true}", statusFilter, typeFilter]
     .filter(Boolean)
     .join(",");
 
@@ -221,12 +350,14 @@ export const buildListRafflesQuery = ({
 }: SortParams) => {
   const nowIso = new Date().toISOString();
   const filters = [
-    'deleted_at: {_is_null: true}',
+    "deleted_at: {_is_null: true}",
     'type: {_eq: "raffle_entry"}',
   ];
 
   if (status === "active") {
-    filters.push(`_or: [{end_date: {_is_null: true}}, {end_date: {_gt: "${nowIso}"}}]`);
+    filters.push(
+      `_or: [{end_date: {_is_null: true}}, {end_date: {_gt: "${nowIso}"}}]`
+    );
   } else if (status === "ended") {
     filters.push(`end_date: {_lte: "${nowIso}"}`);
   }

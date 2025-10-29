@@ -8,14 +8,13 @@ import {
   PHXCard,
   PHXClientMutationV3,
   PHXClientQueryV3,
-  PHXCombobox,
   PHXFormWrap,
   PHXInput,
   PHXSelect,
   PHXTextarea,
 } from "phx-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   GetRewardOptionsDocument,
@@ -146,10 +145,6 @@ export function AddEditCodeStockForm({
   }, [fetchCodeDetail]);
 
   useEffect(() => {
-    register("reward_id", { required: true });
-  }, [register]);
-
-  useEffect(() => {
     if (!isClaimed) {
       setValue("claim_id", "", { shouldDirty: true });
     }
@@ -200,21 +195,6 @@ export function AddEditCodeStockForm({
     }
   };
 
-  const selectedReward = useMemo(
-    () => rewardOptions.find((reward) => reward.id === rewardId),
-    [rewardOptions, rewardId]
-  );
-
-  const defaultComboboxValue = useMemo(() => {
-    if (!selectedReward) return [] as { id: string; name: string }[];
-    return [
-      {
-        id: selectedReward.id,
-        name: formatRewardLabel(selectedReward),
-      },
-    ];
-  }, [selectedReward]);
-
   return (
     <PHXFormWrap
       formType="custom"
@@ -233,24 +213,18 @@ export function AddEditCodeStockForm({
           <PHXCard primaryHeader title="Code Details">
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-gray-700">
-                  Select reward
-                </label>
-                <PHXCombobox
-                  label=""
-                  placeholder="Search reward"
-                  defaultValue={defaultComboboxValue}
-                  listOptions={rewardOptions.map((reward) => ({
-                    id: reward.id,
-                    name: formatRewardLabel(reward),
-                  }))}
-                  onChange={(values: { id: string; name: string }[]) => {
-                    setValue("reward_id", values[0]?.id ?? "", {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    });
-                  }}
-                />
+                <PHXSelect
+                  label="Select reward"
+                  defaultValue={rewardId || ""}
+                  register={register("reward_id", { required: true })}
+                >
+                  <option value="">Select reward</option>
+                  {rewardOptions.map((reward) => (
+                    <option key={reward.id} value={reward.id}>
+                      {formatRewardLabel(reward)}
+                    </option>
+                  ))}
+                </PHXSelect>
                 {errors.reward_id && (
                   <p className="mt-1 text-sm text-red-500">
                     Please select a reward.
