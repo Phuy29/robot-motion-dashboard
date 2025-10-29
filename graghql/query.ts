@@ -94,6 +94,12 @@ export const GetRaffleByIdDocument = `
       ) {
         id
         player_id
+        player {
+          user {
+            email
+            full_name
+          }
+        }
         claim_id
         created_at
         updated_at
@@ -254,6 +260,10 @@ export const buildListRewardStockCodesQuery = ({
           reward_claim {
             id
             user_id
+            user {
+              email
+              full_name
+            }
           }
         }
 

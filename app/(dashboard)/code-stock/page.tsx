@@ -15,7 +15,7 @@ import { PHXClientQueryV3 } from "phx-react";
 const fieldSort = "created_at";
 const sortDirection = "desc";
 
-const thHeader = ["Code", "Reward", "Type", "Status", "Details", "Created"];
+const thHeader = ["Code", "Reward", "Type", "Status", "Claimed by", "Created"];
 
 const thBody = [
   "id",
@@ -138,11 +138,16 @@ export default function CodeStock() {
       ),
     reward_claim: (
       _: unknown,
-      item: { reward_claim?: { user_id?: number } }
+      item: {
+        reward_claim?: {
+          user_id?: number;
+          user?: { email?: string; full_name?: string };
+        };
+      }
     ) => (
       <span className="text-gray-700">
         {item.reward_claim?.user_id
-          ? `Claimed by user #${item.reward_claim.user_id}`
+          ? `${item.reward_claim.user?.full_name}`
           : "—"}
       </span>
     ),

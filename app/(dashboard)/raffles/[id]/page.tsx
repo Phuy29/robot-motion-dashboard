@@ -30,6 +30,12 @@ interface RaffleDetail {
   winner_entry: Array<{
     id: string;
     player_id: string | null;
+    player: {
+      user: {
+        email: string;
+        full_name: string;
+      };
+    };
     claim_id: string | null;
     created_at: string;
   }>;
@@ -123,6 +129,14 @@ export default function RaffleDetails() {
                 {winnerEntry.player_id ?? "N/A"}
               </p>
               <p>
+                <span className="font-medium">Winner Player Email:</span>{" "}
+                {winnerEntry.player?.user?.email ?? "N/A"}
+              </p>
+              <p>
+                <span className="font-medium">Winner Player Full Name:</span>{" "}
+                {winnerEntry.player?.user?.full_name ?? "N/A"}
+              </p>
+              <p>
                 <span className="font-medium">Winning Ticket ID:</span>{" "}
                 {winnerEntry.id}
               </p>
@@ -141,12 +155,8 @@ export default function RaffleDetails() {
         <div className="space-y-2">
           <PHXBadge type="warning" text="Ended - Awaiting Draw" />
           <p className="text-sm text-gray-700">
-            The automated cron job may have failed or is delayed. You can
-            manually draw a winner now.
+            You need to manually draw a winner now.
           </p>
-          <button className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-red-700">
-            !! DRAW WINNER MANUALLY !!
-          </button>
         </div>
       );
     }

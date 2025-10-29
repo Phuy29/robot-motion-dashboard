@@ -9,7 +9,6 @@ import {
   PHXClientMutationV3,
   PHXClientQueryV3,
   PHXFormWrap,
-  PHXInput,
   PHXSelect,
   PHXTextarea,
 } from "phx-react";
@@ -257,21 +256,6 @@ export function AddEditCodeStockForm({
                   </option>
                 ))}
               </PHXSelect>
-
-              <PHXInput
-                label="Claim ID"
-                placeholder="Enter claim ID"
-                disabled={!isClaimed}
-                register={register("claim_id", {
-                  validate: (value) =>
-                    isClaimed ? value.trim().length > 0 : true,
-                })}
-              />
-              {errors.claim_id && (
-                <p className="text-sm text-red-500">
-                  Claim ID is required when status is claimed.
-                </p>
-              )}
             </div>
           </PHXCard>
         </div>
