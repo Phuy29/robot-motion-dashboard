@@ -14,6 +14,14 @@ mutation DeleteReward($ids: [uuid!]) {
 }
 `;
 
+export const DeleteRewardStockCodesDocument = `
+mutation DeleteRewardStockCodes($ids: [uuid!]) {
+  delete_robot_motion_reward_stock_codes(where: { id: { _in: $ids } }) {
+    affected_rows
+  }
+}
+`;
+
 export const InsertMissionDocument = `
 mutation InsertMission($object: robot_motion_missions_insert_input!) {
   insert_robot_motion_missions_one(object: $object) {

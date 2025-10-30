@@ -1,6 +1,7 @@
 "use client";
 
 import TableTabs from "@/components/missions/table-tabs";
+import { DeleteCodeModal } from "@/components/code-stock/delete-code-modal";
 import {
   buildListRewardStockCodesQuery,
   buildSearchRewardStockCodesQuery,
@@ -87,30 +88,24 @@ export default function CodeStock() {
   const [tabKey, setTabKey] = useState<TabKey>("all");
   const [pagination, setPagination] = useState(0);
   const [isRefetchTable, setIsRefetchTable] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [selectedCodeIds, setSelectedCodeIds] = useState<string[]>([]);
 
   const { codeStockCounts, isLoading, refetch } = useCodeStockCounts();
 
-  const listQuery = useMemo(
-    () =>
-      buildListRewardStockCodesQuery({
-        pagination,
-        fieldSort,
-        sortDirection,
-        status: tabKey,
-      }),
-    [pagination, tabKey]
-  );
+  const listQuery = buildListRewardStockCodesQuery({
+    pagination,
+    fieldSort,
+    sortDirection,
+    status: tabKey,
+  });
 
-  const searchQuery = useMemo(
-    () =>
-      buildSearchRewardStockCodesQuery({
-        pagination,
-        fieldSort,
-        sortDirection,
-        status: tabKey,
-      }),
-    [pagination, tabKey]
-  );
+  const searchQuery = buildSearchRewardStockCodesQuery({
+    pagination,
+    fieldSort,
+    sortDirection,
+    status: tabKey,
+  });
 
   const thBodyComponent = {
     code_value: (value: string) => (
@@ -180,6 +175,8 @@ export default function CodeStock() {
     setIsRefetchTable(true);
   };
 
+  console.log(isRefetchTable);
+
   return (
     <div className="space-y-6">
       <PHXHeaderBar
@@ -235,6 +232,21 @@ export default function CodeStock() {
             thBodyComponent={thBodyComponent}
             thHeader={thHeader}
             typeLoading={{ type: "table" }}
+            selectedAllPeople={{
+              enable: true,
+            }}
+            selectedBtn={[
+              {
+                content: "Delete codes",
+                // @ts-expect-error type from PHX library
+                type: "danger",
+                onClick: ((rows: { id: string }[]) => {
+                  const ids = rows.map((row) => row.id);
+                  setSelectedCodeIds(ids);
+                  setShowDeleteModal(true);
+                }) as unknown as () => void,
+              },
+            ]}
             filterLoading={isRefetchTable}
             setHeaderLoading={() => {
               setIsRefetchTable(false);
@@ -243,6 +255,19 @@ export default function CodeStock() {
           />
         </div>
       </PHXCard>
+
+      {showDeleteModal && (
+        <DeleteCodeModal
+          show={showDeleteModal}
+          onClose={() => setShowDeleteModal(false)}
+          selectedCodeIds={selectedCodeIds}
+          onDeleteSuccess={() => {
+            setIsRefetchTable(true);
+            setSelectedCodeIds([]);
+          }}
+          content="Are you sure you want to delete these codes?"
+        />
+      )}
     </div>
   );
 }
