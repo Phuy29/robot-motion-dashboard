@@ -35,7 +35,6 @@ const fieldSort = "created_at";
 const sortDirection = "desc";
 const thHeader = [
   "Mission",
-  "User",
   "Media",
   "Status",
   "Points awarded",
@@ -45,7 +44,6 @@ const thHeader = [
 const thBody = [
   "id",
   "mission",
-  "user",
   "media_url",
   "status",
   "points_awarded",
@@ -207,9 +205,6 @@ export function MissionSubmissionsTable() {
   const thBodyComponent = {
     mission: (_: unknown, item: MissionSubmission) => (
       <span className="font-medium">{item.mission?.title ?? "-"}</span>
-    ),
-    user: (_: unknown, item: MissionSubmission) => (
-      <span className="font-medium">{item.user?.full_name ?? "-"}</span>
     ),
     status: (value: MissionSubmission["status"]) => {
       switch (value) {
